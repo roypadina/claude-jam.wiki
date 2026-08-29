@@ -24,7 +24,9 @@ terminal you launched from. Because it is claude-jam's own server it can bind a 
 | `--name <X>` | `Host` | how you appear to everyone, and to claude |
 | `--cwd <dir>` | the current directory | where claude runs |
 | `--port <N>` | `7777` | the WebSocket port. The state dir and tmux socket follow it |
-| `--tmux <name>` | `claude-jam` | the tmux session name. A second jam auto-names `claude-jam-2` |
+| `--tmux <name>` | `claude-jam` | the tmux **session** name — the identifier `claude-jam end` takes. A second jam auto-names `claude-jam-2` |
+| `--jam-name <X>` | this directory's name | what the jam is **called**: the welcome line, `claude-jam sessions`, `/menu`, and what people on your network see. Cosmetic — never used for auth or for a path |
+| `--no-announce` | off (it announces) | do not announce this jam on the local network. See [Security Model](Security-Model#announcing-on-the-local-network-mdns--what-it-tells-the-room) for what announcing discloses |
 | `--token <value>` | none (knock-only) | 8–64 chars of `[A-Za-z0-9_-]` |
 | `--invite-only` | off | refuse knocks outright: an invite link is the only door |
 | `--view` | off | also serve the TUI read-only in a browser (needs `ttyd`) |
@@ -141,6 +143,23 @@ ending anything requires that pair to line up for the exact name you gave. There
 pattern, no filtered sweep over `tmux list-sessions`, no `kill-server`, and `--all` re-verifies
 every session it touches. A session started by claude-jam 0.18.0 carries the older `@jam-owned`
 marker and is still recognised — that name is read as well as the new one.
+
+## Letting people find it
+
+By default your jam announces itself on the local network, so a guest on the same wifi runs
+`claude-jam find` (or just `claude-jam join`) and picks it out of a list instead of waiting for
+you to send an address. What is announced is the jam's name, your display name, eight characters
+of the session id, which kind of door it is, whether a browser view exists, and the version —
+never the token, an invite secret or any path.
+
+It is still a disclosure: everyone on that network learns the jam exists, what it is called and
+who is hosting it. On your own network that is the point; on café wifi it is not. `--no-announce`
+at launch, or `/menu → Access → Announce on the network` while it runs, turns it off — and
+remember the default name is **this directory's name**, so `--jam-name "friday"` is worth typing
+before a client name goes on somebody else's wifi.
+
+Finding a jam is never entering one: whichever door you set up is still the door. Full detail in
+[Security Model](Security-Model#announcing-on-the-local-network-mdns--what-it-tells-the-room).
 
 ## Next
 

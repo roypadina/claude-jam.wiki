@@ -3,6 +3,54 @@
 You need **node ≥ 22** and claude-jam ([Install](Install)). You do **not** need tmux, and you do
 not need Claude Code — the session runs on the host's machine.
 
+## Finding the jam in the first place
+
+If you are on the **same network** as the host, you do not need a URL from anybody:
+
+```sh
+claude-jam find          # what is announcing itself on this network
+claude-jam join          # no argument: pick one off that list, or paste a link
+```
+
+```
+# jam             host access view address
+1 payments debugging Roy  knock  no   alice-mac.local:7777
+2 the other one   Dana token  no   alice-mac.local:7779
+
+  payments debugging: claude-jam join ws://alice-mac.local:7777 --name <you>
+  the other one: claude-jam join ws://alice-mac.local:7779 --name <you> --token <token>
+
+finding a jam is not being let into it: a knock still waits for the host, a token jam
+still wants its token, and an invite-only jam still wants a link.
+```
+
+`claude-jam join` with no argument opens the launcher's Join screen on that same list. Pick a
+jam and it fills in the address and asks for what is still genuinely missing — your name always,
+the token only if it is a token jam. The **last row is always "paste a link or URL"**, and it
+never disappears: a link is still how you join a jam that is not on your LAN, or one the host
+deliberately kept quiet.
+
+**Finding a jam is not being let into one.** The `access` column tells you which door it is, not
+that the door is open:
+
+| what you found | what still has to happen |
+| --- | --- |
+| `knock` | you connect, the host sees `⚑ <you> wants to join` and accepts you. You wait |
+| `token` | you need the token. Ask the host for it — it is not in the advertisement |
+| `invite` | invite-only. A knock is refused; ask the host for a `cjam1_…` link and paste it |
+| `?` | the jam did not say. Try a knock — the daemon decides, and it will say no if it means no |
+
+**Not there?** Three ordinary reasons, none of them a fault:
+
+- the host used `--no-announce` (or turned it off in `/menu → Access`), so the jam is running and
+  deliberately silent — ask them for a link;
+- you are not on the same network. mDNS is link-local by design, so a jam across the internet
+  (behind `--tunnel` or `--funnel`) is never discoverable — it is reached by its URL;
+- this machine has no mDNS tool, in which case `claude-jam find` says so and names the fix.
+
+`claude-jam find --json` is the same facts with no layout, and `claude-jam discover` is the same
+command under the other name people reach for.
+
 ## Three ways in
 
 ```sh

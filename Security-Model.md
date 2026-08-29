@@ -114,6 +114,60 @@ characters) or gated (commands, keys, resize, transfers).
 
 ---
 
+## Announcing on the local network (mDNS) — what it tells the room
+
+A jam has a name, and **by default it announces itself on the local network** over DNS-SD so that
+guests can find it instead of being handed a URL. That is a deliberate disclosure, and this is
+exactly what it discloses.
+
+**What goes on the wire — six fields, and no more:**
+
+| field | example | why it is safe to publish |
+| --- | --- | --- |
+| `jam` | `payments debugging` | the jam's display name (default: the directory's name) |
+| `host` | `Roy` | the host's display name — the same one every guest already sees |
+| `id` | `6d2b8f41` | eight characters of the session id, so two jams are tellable apart |
+| `access` | `knock` / `token` / `invite` | which KIND of door this is, never the credential |
+| `view` | `yes` / `no` | whether a browser view exists — not its URL, which contains the view key |
+| `v` | `0.18.0` | the claude-jam version |
+
+**What is never in it:** the token, an invite secret, the working directory, any path, the view
+key, the hook secret. That is enforced by construction rather than by a redaction pass — the
+record is built from an allow-list of the six keys above, so handing the builder a whole session
+object still publishes six fields. It is asserted twice: against exactly that object in the unit
+suite, and against the raw record the real `dns-sd` hands back — with a token set and an invite
+minted — in `scripts/smoke-discover.mjs`.
+
+**The disclosure is the jam name and the host's display name.** Everyone on the local network
+learns that this jam exists, what it is called and who is hosting it. Two consequences worth
+thinking about before you leave it on:
+
+- **A jam name is a project name.** `payments debugging` on café wifi tells the room who you work
+  for and what is broken. The default is the directory's name, so it is easy to publish a client
+  name or an incident name without meaning to. Rename it: `--jam-name "friday"`.
+- **On an untrusted network, turn it off.** `claude-jam host --no-announce` runs the jam exactly
+  as before and says nothing; `/menu → Access → Announce on the network` flips it while the jam
+  runs. The menu row shows whether the LAN is actually being told, not merely whether it was
+  asked for.
+
+**Discovery is not a gate, and it does not bypass one.** Finding a jam tells you that it exists
+and where it is; every gate on this page is untouched. A discovered knock jam still waits for the
+host to accept you, a discovered token jam still refuses a connection that does not carry the
+token, and a discovered invite-only jam still refuses a knock outright. The `find` listing states
+this on every printing, and the smoke proves it: a real connection to a found token jam, carrying
+only the address discovery handed out, is refused.
+
+**Tunnels are never advertised.** mDNS is link-local by design, and a tunnel exists for people
+who are not on this network. A `--tunnel` or `--funnel` URL is handed out by the host, never
+broadcast.
+
+**An advertisement ends with the jam.** The registration is a child process of the daemon, and
+mDNS sends the goodbye when that process goes, so `claude-jam end` — or any exit path — takes the
+jam off the network. A daemon that was killed uncleanly leaves the responder to time the record
+out on its own.
+
+---
+
 ## What to assume
 
 - **An invite link is a bearer credential.** Whoever holds it *is* that person as far as
@@ -127,6 +181,10 @@ characters) or gated (commands, keys, resize, transfers).
 - **Bind is `0.0.0.0`.** Expose it over Tailscale, a LAN you trust, an SSH tunnel, or a relay
   whose URL you keep private — never a public IP you advertise. See
   [Remote Access](Remote-Access).
+- **Being findable is not being reachable, and neither is a permission.** mDNS announces a jam
+  that was already listening on that address; `--no-announce` hides the name, not the port. If
+  you do not want a network reaching the daemon at all, that is a bind and a firewall question,
+  not an announce one.
 - **The browser view is read-only but not anonymous**: its URL contains the view key as HTTP
   basic auth (`http://jam:<key>@host:7778`), so the URL is the credential.
 - **`bypassPermissions` removes the whole permission half of this page.** If the host's Claude
