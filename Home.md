@@ -48,6 +48,7 @@ The command is **`claude-jam`**. `jam` is still installed as a deprecated alias 
 | **[Remote Access](Remote-Access)** | LAN, Tailscale, `--tunnel`, `--funnel`, and what breaks over a long session |
 | **[Files and Export](Files-and-Export)** | `/send`, `/paste`, `/get`, `/export`, and resuming a transcript on your own machine |
 | **[Security Model](Security-Model)** | which gates are real, which are only instructions to the model, and what to assume |
+| **[Peer Tasks](Peer-Tasks)** | the host's agent dispatching work to a guest's own Claude Code: the two switches, what a guest is agreeing to, how to say no, and the open compliance question |
 | **[Architecture](Architecture)** | tmux + WebSocket + JSONL tail, the frame pipeline, the approval ladders, the hooks |
 | **[Troubleshooting](Troubleshooting)** | the failures people actually hit |
 
@@ -61,7 +62,6 @@ not describe something, assume it is not there:
 - `/nudge` — getting another human's attention
 - auto-allowing uploads from an already-admitted guest
 - guest-side scrollback beyond the replayed history
-- peer tasks (the host's agent dispatching work to a guest's own Claude)
 - **Windows.** macOS and Linux only. The platform seam exists; no Windows implementation does.
 
 ## Repo
