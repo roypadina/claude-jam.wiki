@@ -17,6 +17,75 @@ a tmux server of claude-jam's own, socket `claude-jam-<port>`, and opens your ow
 terminal you launched from. Because it is claude-jam's own server it can bind a bare **F3** to
 `detach-client` without touching your tmux config, and it cannot see your own sessions at all.
 
+## Or adopt the session you are already in
+
+`claude-jam host --resume <id>` restarts a conversation in a pane of claude-jam's own.
+`claude-jam adopt` does not restart anything — it shares the claude that is **already running**,
+in the tmux pane it is already in.
+
+```sh
+# from inside that session — claude can run this for you from the Bash tool
+claude-jam adopt
+
+# from another terminal, naming the pane (and its tmux server if it is not yours)
+claude-jam adopt --pane %23 --socket default --token ourshared1
+```
+
+It takes any `claude-jam host` flag as well, so `claude-jam adopt --tunnel --jam-name friday`
+works. It **shows what it resolved before it shares anything** — the pane, the tmux server, what
+is running in it, the directory, the session id it worked out, and that session's first message
+and last answer — then asks. `--yes` skips the question for scripting, and refuses outright when
+the transcript it picked looks stale: the failure this guards against is sharing the *wrong*
+conversation with the room.
+
+**Not inside tmux?** A bare terminal, an IDE terminal or a cmux pane has no pane to capture or
+type into, so adoption is impossible. claude-jam says so and hands you the whole alternative with
+the id already filled in: `claude-jam host --resume <session-id> --cwd <dir>`.
+
+**claude-jam did not create this session, so it will never end it.** Adoption is the first time
+claude-jam points tmux at a server it does not own, and the rule there is narrow and total: it
+only READS (`capture-pane`, `display-message`, `list-panes`) and TYPES INTO THE ADOPTED PANE. No
+`new-session`, no `kill-session`, no `set-option` — not the ownership marker, not the status line,
+not the fill character — and no key binding, because a tmux key table is server-global and that
+server is yours. The daemon runs in a tmux session of claude-jam's **own**, so `claude-jam end`
+has something of its own to end: it stops the daemon and its children and leaves the pane, its
+session and claude exactly as they were. `claude-jam sessions` marks the row `adopted`;
+`claude-jam clean` never touches it.
+
+At adoption claude is **told** it is now shared: one injected message, prefixed
+`[claude-jam:tool]:` so it is visibly from the tool and not from a participant, carrying the
+protocol, the two standing rules, the digest, who is here and where `MANUAL.md` is. It is re-sent
+after a `/compact` or `/clear` — that is exactly when injected context disappears — and on a
+meaningful roster change while the session is idle, at most one every ten minutes. `--no-brief`
+skips the first one; `--brief-updates off` stops the later ones.
+
+Two ceilings are inherent to adopting rather than starting, and are not worked around:
+
+- **No Stop/Notification hooks.** A running claude cannot be given new ones (`--settings` is read
+  once, at startup), so turn-end and permission-wait come from the **pane classifier** — the
+  screen, read 2.5 times a second — which is the authoritative source anyway.
+- **The pane is not resized.** It is your window, usually with you looking at it, so a guest on a
+  much smaller terminal sees it letterboxed rather than reflowed.
+
+### `/jam` — optional
+
+`integrations/claude-plugin/` in the repository is a three-file Claude Code plugin (a command, a
+skill, a manifest — no code) mapping `/jam`, `/jam invite <Name>`, `/jam end` and `/jam status`
+onto the CLI:
+
+```sh
+/plugin marketplace add roypadina/claude-jam
+/plugin install claude-jam@claude-jam
+```
+
+**Entirely optional.** `claude-jam adopt` from the Bash tool works without it. `/jam` is just
+shorter, and the skill in the plugin carries the two standing rules to a claude that has not been
+briefed yet.
+
+Note what `/jam` with no argument does: `claude-jam adopt` run from the Bash tool has no terminal
+to ask a yes/no question on, so it prints everything it resolved and stops. The command tells
+claude to show you that block and wait for your confirmation before re-running with `--yes`.
+
 ## Flags
 
 | flag | default | what it does |
@@ -40,7 +109,7 @@ terminal you launched from. Because it is claude-jam's own server it can bind a 
 | `--export ask\|auto\|off` | `ask` | the transcript's own toggle, deliberately separate — it does **not** follow `--uploads` |
 | `--no-sound` | off (it sounds) | start your client silent. The bell and the notification are separate toggles in `/menu → Notifications` |
 | `--config-dir <D>` | your default | run claude under another profile (`CLAUDE_CONFIG_DIR`) |
-| `--resume <session-id>` | none | continue an existing claude session |
+| `--resume <session-id>` | none | continue an existing claude session — it is **restarted** in a pane of claude-jam's own. To share one without restarting it, use [`claude-jam adopt`](#or-adopt-the-session-you-are-already-in) |
 | `--no-system-prompt` | off | keep the shared-session contract in the hooks only |
 | `--no-token-in-context` | off | never put the token in claude's context |
 | `--no-popup` | off | no `tmux display-popup` approval prompts |
@@ -163,6 +232,11 @@ Closing your client does **not** end the jam: you are asked
 `this jam is still running (2 guests connected) — [k]eep it running · [e]nd it · [c]ancel`.
 A stdin that is not a terminal counts as **keep**, so nothing destructive happens because nobody
 was there to answer.
+
+**An adopted jam ends differently, and that is the point.** `claude-jam end` on one stops the
+daemon and its children and leaves the pane, its tmux session and claude exactly as they were —
+claude-jam did not start that session, so it never ends it. The row says `adopted`, and
+`claude-jam clean` leaves it alone.
 
 **claude-jam only ever ends a tmux session it created.** On creation it stamps
 `@claude-jam-owned <state-dir>` on the session and writes `session.json` into that directory;
