@@ -45,7 +45,15 @@ claude-jam host --uploads off
 basename is sanitized and a traversal name is refused, the 20 MB cap holds, one transfer at a
 time per person, writes go only into `<cwd>/jam-uploads/`, nothing is executed or opened, and an
 announced-vs-actual byte mismatch drops the upload. The policy decides only whether the host is
-*asked*. `scripts/smoke-nudge.mjs` proves each of those still refuses **while the policy is
+*asked*.
+
+"Sanitized" can mean **renamed**, and it is worth knowing which renames happen: anything outside
+`[A-Za-z0-9._-]` becomes `_`, a leading dot goes (no dotfiles), a name over 80 characters is cut
+but keeps its extension, trailing dots go, and a Windows device name — `con`, `prn`, `aux`, `nul`,
+`com1`…, `lpt1`…, with or without an extension — gets an underscore in front, so `con.txt` lands
+as `_con.txt`. Those names are not files on Windows: a write to `nul` silently discards and `con`
+is the console. The rename happens on every platform, so a jam never hands the room a name that
+works on the host and not on somebody's machine. `scripts/smoke-nudge.mjs` proves each of those still refuses **while the policy is
 `auto`** — that is the point of the smoke.
 
 **The quota `auto` needs.** An `auto` session may take **40 files or 200 MB**, whichever comes
