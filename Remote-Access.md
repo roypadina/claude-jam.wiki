@@ -51,6 +51,14 @@ Two things need a human, once:
 
 `--tunnel` is always available as the fallback.
 
+**Known risk, upstream.** Tailscale issue
+[#18827](https://github.com/tailscale/tailscale/issues/18827) — open since 2026-02-27 — reports
+WebSockets through `tailscale serve`'s HTTP reverse proxy, the layer Funnel rides, closing every
+10–40 s with code 1001 "Going Away". claude-jam pings every 30 s, which clears Cloudflare's 100 s
+idle cap but cannot outrun a 10 s drop, and no jam has yet been run over Funnel end to end. So
+take `--funnel` for the property it is proven to have — a URL that never changes — and prefer
+`--tunnel` for a long sitting until somebody proves otherwise.
+
 ## Switching while the jam runs
 
 Neither relay is launch-only. Three surfaces, one code path:
