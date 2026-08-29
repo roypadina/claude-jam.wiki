@@ -114,6 +114,37 @@ characters) or gated (commands, keys, resize, transfers).
 
 ---
 
+## The ntfy topic stays on your machine
+
+The phone tier of a nudge (see [Joining a Jam](Joining-a-Jam#getting-somebodys-attention-ping)) is
+the one part of claude-jam that touches a service outside the jam, and it is built so that the
+jam never learns anything about it.
+
+- **The topic is a bearer credential.** Anyone who knows an ntfy topic can publish to it — and,
+  on a public server, subscribe to it. Treat it exactly like a password: long, random, and yours.
+- **It lives in one place: your own `~/.config/claude-jam/config.json`** (`$XDG_CONFIG_HOME` is
+  honoured), read by **your own client**, at startup.
+- **Your own client is what POSTs it.** The daemon is not asked, is not told, and has no code
+  path that could carry it: it is never in a frame, never in an invite link, never in the
+  protocol, never in `token.json`, never in a log line and never in a `/menu` row — the panel
+  says `configured`, never *what*. A unit test asserts the topic appears in nothing but the URL
+  of a request that client makes itself.
+- **The sender cannot reach your phone on purpose.** They send `/ping <you>`; whether that
+  becomes a buzz is decided entirely on your machine, by your own toggles and your own config.
+- **A failure is silent.** One dim line, once per session, and never a retry loop — a phone that
+  did not buzz must not cost the client a frame.
+- **What ntfy.sh sees** is what you posted: the sender's display name and the nudge message, on a
+  topic you chose. Nothing about the jam, the host, the project or the conversation. If that is
+  still too much, use your own ntfy server (`"server": "https://ntfy.example.com"` — https only)
+  or simply do not create the file, which is the default.
+
+Idle reporting, which the same feature depends on, is **coarse seconds and nothing else**: the
+number of whole seconds since that person last typed or submitted. There is no key, no text and
+no window title anywhere in that path — a client reports "120", never *what* was typed 120
+seconds ago.
+
+---
+
 ## Announcing on the local network (mDNS) — what it tells the room
 
 A jam has a name, and **by default it announces itself on the local network** over DNS-SD so that
@@ -187,6 +218,22 @@ out on its own.
   not an announce one.
 - **The browser view is read-only but not anonymous**: its URL contains the view key as HTTP
   basic auth (`http://jam:<key>@host:7778`), so the URL is the credential.
+- **The upload policy is a prompt setting, not a protection.** `--uploads auto` removes the
+  *question*, never a guard: the sanitized basename, the traversal refusal, the 20 MB per-file
+  cap, the one-transfer-in-flight rule, the `<cwd>/jam-uploads/` confinement, "nothing executed,
+  nothing opened" and the announced-vs-actual byte check are all checked before the policy is
+  consulted and are identical in all three modes. What `auto` *does* change is that anybody
+  already admitted can write files into the host's project directory without being asked each
+  time — so turn it on for a room you already trust, and remember the session quota (40 files /
+  200 MB) is what stops it filling a disk. `--uploads off` refuses everybody, including the
+  host's own `/paste`. See [Files and Export](Files-and-Export#whether-the-host-is-asked-at-all---uploads).
+- **`--export` is separate and stays `ask` on purpose.** A transcript is the whole conversation —
+  every file claude read, all its tool output, its entire context — so `--uploads auto` says
+  nothing about it, and after any export you should run `/token new`.
+- **A nudge is not a capability.** Anyone in the jam may `/ping` anyone else, on purpose: it is
+  bounded by a 30-second-per-target rate limit, it is visible to the whole room, and it carries
+  no ability to run anything. It is the one thing in claude-jam that is deliberately not on the
+  approval ladder.
 - **`bypassPermissions` removes the whole permission half of this page.** If the host's Claude
   Code runs with `"defaultMode": "bypassPermissions"` or `--dangerously-skip-permissions`,
   nothing ever asks — so there is no prompt to relay, no host approval, and every participant's

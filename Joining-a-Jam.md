@@ -101,9 +101,11 @@ too. Typing `/` raises a dim list of claude-jam's own commands.
 | --- | --- |
 | *(a plain line)* | goes to claude as `[Name]: …` |
 | `/c <text>` | human-only chat. The agent never sees it, and never claims to have |
-| `/who` | the roster |
+| `/who` | the roster, and how long since each person last touched a key — `Roy (active), Dana (idle 4m), Yossi (away 20m+)` |
 | `/help` | reprint the onboarding block |
 | `/menu` | the live control panel — a guest's `/menu` lists exactly what a guest may do |
+| `/ping <Name\|all> [message]` | *(alias `/nudge`)* get somebody to look at their screen — see below |
+| `/sound [on\|off]` | your own client's sounds. Bare `/sound` reports all three tiers |
 | `/mirror`, **F2** | swap live TUI ⇄ transcript |
 | `/tools`, `/tools on\|off` | reprint the last turn's full tool log · stop or resume collapsing tool lines |
 | `/files` | every path this session read, wrote or edited — newest first |
@@ -123,6 +125,49 @@ has not read, so it asks like anything else. Their output lands on the shared sc
 Every **other** `/command` belongs to claude and becomes a request the host approves once (or
 `always`, for this jam). `/exit`, `/clear` and `/resume` are refused outright — they would end
 or wipe the session for everybody.
+
+## Getting somebody's attention (`/ping`)
+
+A bell only helps somebody who is looking at that terminal. A **nudge** is an explicit, addressed
+"look at your screen", and **anyone may send one** — you do not need the host's permission to ask
+a colleague a question.
+
+```
+/ping Roy    can you look at line 40?
+/ping all    standup in 5
+/ping Roy !                              # repeat it once after a minute if they are still away
+```
+
+- The person addressed gets a highlighted `👋 Dana is asking for you: can you look at line 40?`
+  — not a chat line — plus **their own** bell, sound and notification, according to **their**
+  toggles. How loud a nudge is, is the recipient's decision and never the sender's.
+- **A nudge is never secret.** Everybody else sees a dim `* Dana nudged Roy`.
+- **Never queued.** Nudging somebody who is not connected is refused right there —
+  `Yossi is not connected` — because an attention-getter that arrives an hour late is worse than
+  one that never arrives.
+- **One per person per 30 seconds** (one to *everyone* per 60), and the refusal says how long is
+  left.
+- `!` at the end repeats it **once** after a minute, and only if they still have not become
+  active. Once. Never a loop.
+
+**Who is idle.** Your client reports one number: whole seconds since **you** last typed or
+submitted. Nothing about *what* you typed is ever reported — there is no key, no text and no
+window title in that path. `/who` and `/menu → Notifications` show `active` / `idle 4m` /
+`away 20m+`, and the confirmation after a nudge tells you which state the person was in, so you
+can decide whether to nudge at all.
+
+**Your phone, if you want it.** Entirely opt-in, and set up on **your own machine** — put this in
+your `~/.config/claude-jam/config.json`:
+
+```json
+{ "ntfy": { "server": "https://ntfy.sh", "topic": "a-long-random-word-only-you-know" } }
+```
+
+Then a nudge addressed to you is POSTed to that topic by **your own client**. The topic is a
+password for your phone, and it stays yours: it is never sent to the host, never put in an invite
+link, never in the protocol and never in a log — see
+[Security Model](Security-Model#the-ntfy-topic-stays-on-your-machine). Restart your client after
+editing the file.
 
 ## Answering what claude is asking
 

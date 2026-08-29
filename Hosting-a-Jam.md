@@ -35,6 +35,10 @@ terminal you launched from. Because it is claude-jam's own server it can bind a 
 | `--funnel` | off | Tailscale Funnel instead (needs `tailscale`) — mutually exclusive with `--tunnel` |
 | `--replay <N>` | a default backlog | how many transcript events a joining guest is shown |
 | `--answers host\|anyone` | `anyone` | who may `/answer` a **question**. Permissions are always yours |
+| `--uploads ask\|auto\|off` | `ask` | whether you are asked about every file a guest sends. See [Files and Export](Files-and-Export#whether-the-host-is-asked-at-all---uploads) — the caps never move |
+| `--upload-quota <n>[MB\|files]` | 40 files / 200 MB | how much an `auto` session may take before it falls back to asking |
+| `--export ask\|auto\|off` | `ask` | the transcript's own toggle, deliberately separate — it does **not** follow `--uploads` |
+| `--no-sound` | off (it sounds) | start your client silent. The bell and the notification are separate toggles in `/menu → Notifications` |
 | `--config-dir <D>` | your default | run claude under another profile (`CLAUDE_CONFIG_DIR`) |
 | `--resume <session-id>` | none | continue an existing claude session |
 | `--no-system-prompt` | off | keep the shared-session contract in the hooks only |
@@ -106,8 +110,31 @@ Host-only commands: `/join`, `/token new|set|off`, `/token invite-only on|off`,
 `/end`, `/accept`, `/deny`, `/allow-cmd`, `/deny-cmd`, `/allow-perm`, `/deny-perm`,
 `/allow-export`, `/deny-export`, `/accept-file`, `/deny-file`, and `/answer other <text>`.
 
-`/menu` is the live control panel: People · Invites · Access · Session · Help & guides, with the
-jam's own state shown next to every toggle.
+`/menu` is the live control panel: People · Invites · Access · Session · Notifications ·
+Help & guides, with the jam's own state shown next to every toggle.
+
+### Hearing what needs you
+
+You are the only person who hears arrivals — a guest has nobody to approve — and the two sounds
+are different on purpose, so you know **without looking** whether somebody is waiting:
+
+| moment | sound | repeats |
+| --- | --- | --- |
+| **a knock** — they are waiting for you | `Submarine`, a slow low tone, plus `⚑ <Name> wants to join` | **once** after 30 s if nobody answers, then never |
+| **a token or invite-link join** — they are already in | `Glass`, one short chime, `<Name> joined` | no |
+| **somebody nudges you** (`/ping`, below) | `Hero` | only with `/ping <Name> !` |
+| **somebody leaves** | *(silent — the roster line is enough)* | — |
+
+Three independent toggles in **`/menu → Notifications`**: **sound**, **desktop notification**,
+**terminal bell**. `--no-sound` starts silent and `/sound on|off` flips it from the keyboard —
+and it silences the **sound only**, so the line and the notification still arrive. On Linux the
+sounds go through `paplay` or `aplay` if either is installed and are silently skipped if not.
+
+### Getting somebody's attention
+
+`/ping <Name> [message]` (alias `/nudge`) is available to **everyone**, you included — see
+[Joining a Jam](Joining-a-Jam#getting-somebodys-attention-ping). `/who` tells you who is
+`active`, `idle 4m` or `away 20m+` before you spend one.
 
 ## A second jam
 

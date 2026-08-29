@@ -24,6 +24,37 @@ the file lands in **`<host-cwd>/jam-uploads/`** and claude is told to look at it
 - `/paste` is **macOS only**: it reads a PNG off the mac clipboard (`pngpaste` when installed,
   otherwise the built-in `osascript`). Elsewhere, save the image and `/send` it.
 
+### Whether the host is asked at all (`--uploads`)
+
+A jam where three people are pasting screenshots is a jam where the host does nothing but press
+`a`. So the host chooses once, at launch or from **`/menu → Access → Uploads`**:
+
+| policy | what happens |
+| --- | --- |
+| **`ask`** *(default)* | every transfer goes to the host, exactly as above |
+| **`auto`** | anyone already admitted — knock-approved, token or invite link — may send with **no prompt**. Still announced to everyone, still logged: `⇪ Yossi sent screenshot.png (2.1 MB) → jam-uploads/…`. Just not a question |
+| **`off`** | every upload refused with a reason, **including the host's own `/paste`**, and a standing `always` grant does not override it |
+
+```sh
+claude-jam host --uploads auto
+claude-jam host --uploads auto --upload-quota 500MB
+claude-jam host --uploads off
+```
+
+**None of the real protections move with the policy.** Under `auto` exactly as under `ask`: the
+basename is sanitized and a traversal name is refused, the 20 MB cap holds, one transfer at a
+time per person, writes go only into `<cwd>/jam-uploads/`, nothing is executed or opened, and an
+announced-vs-actual byte mismatch drops the upload. The policy decides only whether the host is
+*asked*. `scripts/smoke-nudge.mjs` proves each of those still refuses **while the policy is
+`auto`** — that is the point of the smoke.
+
+**The quota `auto` needs.** An `auto` session may take **40 files or 200 MB**, whichever comes
+first. After that the policy falls back to `ask` and says so once —
+`upload quota reached — asking again` — so an `auto` jam cannot quietly fill a disk.
+`--upload-quota <n>[MB|files]` changes it; `/menu → Access → Upload quota` shows what has been
+spent and resets it. **If somebody asks "why did it ask me this time when it didn't last time",
+this is the answer.**
+
 ## Host → guest: an offer, then `/get`
 
 The host runs `/send <path>` too, but for them it **offers** the file rather than uploading it.
@@ -47,6 +78,12 @@ which writes it into that guest's own **`./jam-downloads/`**.
 
 A guest asks; the host approves (`/allow-export` / `/deny-export`). The whole session transcript
 arrives as **`./jam-session-<session-id>.jsonl`** in the guest's own directory, capped at 50 MB.
+
+**Export has its own toggle, and it stays `ask`.** `--export ask|auto|off` at launch, and
+`/menu → Access → Export the transcript` at runtime. It does **not** follow `--uploads`: a jam
+whose uploads are `auto` still asks before the transcript leaves, and there is no quota on it.
+The defaults differ on purpose — a file is one file, and a transcript is the whole conversation
+(see [What an export actually contains](#what-an-export-actually-contains) below).
 
 ### Resuming it on your own machine
 
