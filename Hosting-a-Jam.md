@@ -59,6 +59,12 @@ after a `/compact` or `/clear` — that is exactly when injected context disappe
 meaningful roster change while the session is idle, at most one every ten minutes. `--no-brief`
 skips the first one; `--brief-updates off` stops the later ones.
 
+"The context went" is read **off the pane**, because a running claude cannot be given a hook, and
+that is edge detection over what the screen looks like. A `/compact` and a `/clear` each leave
+their own marker, so each fires. What does not fire is the same event twice with nothing
+observable in between: `/clear`, then exchanges short enough that the screen never changes
+signature, then `/clear` again reads as one. The roster re-brief is the backstop for that.
+
 Two ceilings are inherent to adopting rather than starting, and are not worked around:
 
 - **No Stop/Notification hooks.** A running claude cannot be given new ones (`--settings` is read
