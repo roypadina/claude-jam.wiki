@@ -24,8 +24,45 @@ never share one.
 
 ## The screen
 
-**F2, `Shift+Enter` or the live view do nothing** — you are running `--basic`, which is
+**F2, `Shift+Enter`, `PgUp` or the live view do nothing** — you are running `--basic`, which is
 transcript-only. Drop the flag. (It is also chosen automatically when stdin is not a tty.)
+`/history` works in `--basic`; scrolling the live TUI does not.
+
+**"I can only see very little of this conversation"** — three separate limits, and the fix is
+different for each:
+
+| what you are hitting | which limit | what to do |
+| --- | --- | --- |
+| the backlog you were given on arrival stops | the host's `--replay` (300 events by default) | `/history [n\|all]` re-prints further back |
+| `/history` runs out | the host's `--history` — what the jam still keeps (2000 events, 20000 at most) | `/export` is the complete record |
+| `PgUp` in the live TUI stops | the host **pane's own scrollback**, 2000 lines at most | nothing: those lines are gone from the pane too |
+
+The client says which one you just hit, **once**, the first time you scroll to the very top:
+`— that is as far back as this jam kept (N events · host pane 2000 lines) · /export for the full
+transcript`. Nothing is ever truncated silently.
+
+**`PgUp` scrolls my terminal instead of the mirror** — your terminal claimed the key. Most
+terminals send plain `PgUp` to the program and keep `Shift+PgUp` for themselves; if yours does
+the opposite, use `Shift+↑/↓` (one line at a time), and `/history` for the transcript.
+
+**The mouse wheel does nothing in the live TUI** — expected, unless your terminal is already
+sending wheel events. claude-jam deliberately never turns mouse reporting on: doing so would take
+text selection and copy/paste away from you, which is a worse trade than a missing wheel. The
+keys are the supported way.
+
+**A scrolled-back page looks a second or two out of date** — it is. A page is cached for 2 s per
+range, so one `PgUp` costs the host one `capture-pane` and a held-down one still costs one.
+`End`, then `PgUp` again, re-reads it.
+
+**Flipping F2 used to eat my scrollback — has that stopped?** — yes, since v0.28. The live TUI
+renders in the terminal's alternate screen buffer, so the transcript keeps the normal one
+untouched. Coming back from an **F3** attach no longer re-feeds anything either; before v0.28 it
+re-fed the last 40 lines and dropped the rest.
+
+**My terminal is left in a strange state after the client died** — it should not be: the client
+puts the alternate screen back on exit, on Ctrl-C, on a signal and on an uncaught error, and an
+error is printed *after* it has done so. If something ever does leave you stranded, `reset` (or
+`tput rmcup`) puts it right.
 
 **The screen looks cropped or half empty** — your terminal is smaller than the host's window; the
 dim `— mirror:` line says how much was cut. The host's own client keeps the window sized to their
@@ -33,7 +70,8 @@ terminal, so a guest with a *bigger* terminal simply sees blank space.
 
 **You can see things from before you joined** — yes: the daemon replays up to the host's
 `--replay` events of the transcript on connect, with a `history above · live from here` divider
-under it. The host can launch with `--replay 0`.
+under it, and `/history` reaches whatever else the jam kept. The host can launch with
+`--replay 0` (and `--history 0` to keep nothing at all).
 
 **Colours moved since an earlier jam** — v0.17 swapped one palette slot (a pale green that was too
 close to the green every client uses for *itself*). Colours are stable per name; that one slot is

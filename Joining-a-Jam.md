@@ -72,7 +72,7 @@ through to a knock — you are never silently rejected.
 | --- | --- |
 | `--name <X>` | who you are. 1–24 characters of letters, digits, space, `_` or `-`. Two live participants can never share a name |
 | `--token <v>` | the shared token, when the host uses one |
-| `--basic` | the plain readline client: transcript only, no live view, no F2/F3, no command list. Chosen automatically when stdin is not a tty |
+| `--basic` | the plain readline client: transcript only, no live view, no F2/F3/PgUp, no command list. Chosen automatically when stdin is not a tty. `/history` still works |
 | `--host` | a label the host's own client passes; it decides what is rendered, never what is allowed |
 
 ## What you land on
@@ -84,7 +84,45 @@ you arrived — up to the host's `--replay` events, with a
 Two views, and **F2** swaps between them (`/mirror` does the same):
 
 - **live TUI** — the host's actual screen, at up to 25 frames a second while something is moving.
-- **transcript** — the full history: every message, every reply, tool calls and results.
+  It is drawn in your terminal's **alternate screen buffer**, the same trick `less` and `vim`
+  use.
+- **transcript** — the full history: every message, every reply, tool calls and results. It owns
+  the **normal** buffer, so its lines are your terminal's own scrollback: flipping F2 either way
+  loses nothing, and nothing is reprinted.
+
+### Scrolling back
+
+**In the live TUI, `PgUp` and `PgDn` scroll back through the host's REAL pane history** — the
+actual scrollback, colours and all, up to **2000 lines**. `Shift+↑/↓` moves one line at a time.
+`End`, `G` or `Esc` returns to live. You get this as a guest exactly as the host does: it is a
+read of a screen you are already watching, and there is no way back from it into the host's pane.
+
+While you are scrolled back, **live frames are held rather than painted over what you are
+reading**, and the status row says how many are waiting:
+
+```
+⧉ mirror · scrolled back 40 lines · 3 live frames waiting — End/G returns to live
+```
+
+The mouse wheel works too, but only if your terminal is already sending wheel events —
+claude-jam never turns mouse reporting on, because that would take text selection away from you.
+
+**In the transcript, `/history [n|all]` re-prints further back** than the replay you were given,
+a page at a time, under a dim divider that says what is still behind it.
+
+Three different limits sit behind "I can only see a little of this", and they are separate:
+
+| limit | what it is | how to get past it |
+| --- | --- | --- |
+| `--replay` | how much of the transcript you were SHOWN on arrival (300 events by default) | `/history [n\|all]` |
+| `--history` | how much the jam still KEEPS (2000 events by default, 20000 at most) | `/export` — the complete record |
+| 2000 lines | how far the live TUI can scroll back — the host pane's own scrollback | nothing; those lines are gone from the pane too |
+
+The client tells you which one you hit, once, the first time you scroll to the very top:
+
+```
+— that is as far back as this jam kept (1200 events · host pane 2000 lines) · /export for the full transcript
+```
 
 A plain line goes to the agent as `[Dana]: …`. Attribution is symmetric — the host is a `[Name]`
 too. Typing `/` raises a dim list of claude-jam's own commands.
@@ -107,6 +145,9 @@ too. Typing `/` raises a dim list of claude-jam's own commands.
 | `/ping <Name\|all> [message]` | *(alias `/nudge`)* get somebody to look at their screen — see below |
 | `/sound [on\|off]` | your own client's sounds. Bare `/sound` reports all three tiers |
 | `/mirror`, **F2** | swap live TUI ⇄ transcript |
+| **PgUp** / **PgDn** | in the live TUI: scroll back through the host's real pane history (`Shift+↑/↓` a line, the wheel if your terminal sends it) |
+| **End** / `G` / **Esc** | back to the live screen |
+| `/history [n\|all]` | re-print further back than the replay you were given |
 | `/tools`, `/tools on\|off` | reprint the last turn's full tool log · stop or resume collapsing tool lines |
 | `/files` | every path this session read, wrote or edited — newest first |
 | `/diff [path]` | `git diff --stat` of the host's working tree, or the real hunks for one path |
