@@ -1,0 +1,149 @@
+# Hosting a Jam
+
+You keep the real `claude` TUI — your plugins, skills, MCP servers, `CLAUDE.md`, hooks and
+account. You also join your own jam from a client, exactly like everybody else.
+
+## Start one
+
+```sh
+claude-jam host --name Roy --cwd ~/Code/some-project -- --model sonnet
+```
+
+Or run `claude-jam` with no arguments and use the launcher menu — its Host screen collects the
+same fields and **prints the exact command line before it runs it**.
+
+That builds a **detached** tmux session (two windows: `daemon`, and `claude` — the real TUI) on
+a tmux server of claude-jam's own, socket `claude-jam-<port>`, and opens your own client in the
+terminal you launched from. Because it is claude-jam's own server it can bind a bare **F3** to
+`detach-client` without touching your tmux config, and it cannot see your own sessions at all.
+
+## Flags
+
+| flag | default | what it does |
+| --- | --- | --- |
+| `--name <X>` | `Host` | how you appear to everyone, and to claude |
+| `--cwd <dir>` | the current directory | where claude runs |
+| `--port <N>` | `7777` | the WebSocket port. The state dir and tmux socket follow it |
+| `--tmux <name>` | `claude-jam` | the tmux session name. A second jam auto-names `claude-jam-2` |
+| `--token <value>` | none (knock-only) | 8–64 chars of `[A-Za-z0-9_-]` |
+| `--invite-only` | off | refuse knocks outright: an invite link is the only door |
+| `--view` | off | also serve the TUI read-only in a browser (needs `ttyd`) |
+| `--view-port <N>` | port + 1 | where that browser view listens |
+| `--tunnel` | off | a Cloudflare quick tunnel (needs `cloudflared`) |
+| `--funnel` | off | Tailscale Funnel instead (needs `tailscale`) — mutually exclusive with `--tunnel` |
+| `--replay <N>` | a default backlog | how many transcript events a joining guest is shown |
+| `--answers host\|anyone` | `anyone` | who may `/answer` a **question**. Permissions are always yours |
+| `--config-dir <D>` | your default | run claude under another profile (`CLAUDE_CONFIG_DIR`) |
+| `--resume <session-id>` | none | continue an existing claude session |
+| `--no-system-prompt` | off | keep the shared-session contract in the hooks only |
+| `--no-token-in-context` | off | never put the token in claude's context |
+| `--no-popup` | off | no `tmux display-popup` approval prompts |
+| `--tmux-socket <name>` | `claude-jam-<port>` | `default` puts it on your shared tmux server (F3-out is then not bound) |
+| `--attach` | — | reopen your client on a jam that is already running |
+| `--no-attach` | off | do not open a client at all |
+| `--no-prompt` / `--keep-on-exit` / `--end-on-exit` | prompt | answer the on-exit question up front |
+| `-- <claude args>` | — | everything after `--` goes to claude verbatim |
+
+`claude-jam host --help` prints the same list.
+
+## Letting people in
+
+Four doors, all switchable while the jam runs from `/menu → Access`. See
+[Security Model](Security-Model) for what each one is actually worth.
+
+| mode | how | who decides |
+| --- | --- | --- |
+| **invite link** | `claude-jam invite Dana` mints `cjam1_…`; `claude-jam join <link>` is the guest's whole command | you, per person, in advance — and revocably |
+| **token** | `--token <value>`, or `/token set` later. One shared secret | whoever holds the string |
+| **knock** | no token. The guest waits; you get `⚑ Dana wants to join (100.64.0.1)` and answer `/accept Dana` | you, per person, live |
+| **invite-only** | `--invite-only`, or `/token invite-only on`. Knocks are refused with a reason | you, per link |
+
+### Invite links
+
+```sh
+claude-jam invite Dana                          # multi-use, 24 h
+claude-jam invite Dana --uses 1 --expires 30m   # one shot, half an hour
+claude-jam invites                              # id, name, state, uses, expiry — never the link again
+claude-jam invite revoke Dana                   # or revoke <id>
+```
+
+The same three from inside the client: `/invite Dana`, `/invites`, `/invite revoke Dana`.
+
+Defaults are multi-use and 24 hours, because a guest whose laptop slept has to be able to come
+back. The daemon stores only a **hash** of each secret, in the 0700 state dir, and reloads them
+on restart — so a daemon that came back does not lock out the people it already invited.
+Anything wrong with a link (tampered, expired, revoked, used up, name already connected) is said
+out loud and then **falls through to a knock**, so nobody is silently rejected.
+
+### The approval bar
+
+Every request — a knock, a guest's claude command, a file, an export, a permission answer —
+raises one row just above your status row:
+
+```
+⚑ Dana wants to join (100.64.0.1) · [a]ccept [d]eny [i]gnore · 2:00
+```
+
+counting down to that request's own expiry, with `+N more` when several wait. One key answers
+it, **and only while your input line is empty** — the first character you type disarms the keys
+until Esc, so a message starting with `d` can never deny anybody. Anyone attached to the tmux
+session also gets a one-key `tmux display-popup`; whoever answers first wins.
+
+## Running it
+
+Your client is the same client a guest gets, plus the host-only commands. The two keys that are
+yours alone:
+
+- **F3** — attach the real TUI. `tmux attach` takes the terminal, so permission prompts, pickers,
+  the mouse and Ctrl-C all work at native speed. **F3 again** (or `Ctrl-b d`) comes back. Host
+  **and loopback** only.
+- **`a` `d` `i`/Esc** — the approval bar, on an empty input line.
+
+Host-only commands: `/join`, `/token new|set|off`, `/token invite-only on|off`,
+`/remote off|tunnel|funnel`, `/invite`, `/invites`, `/invite revoke`, `/kick <name> [revoke]`,
+`/end`, `/accept`, `/deny`, `/allow-cmd`, `/deny-cmd`, `/allow-perm`, `/deny-perm`,
+`/allow-export`, `/deny-export`, `/accept-file`, `/deny-file`, and `/answer other <text>`.
+
+`/menu` is the live control panel: People · Invites · Access · Session · Help & guides, with the
+jam's own state shown next to every toggle.
+
+## A second jam
+
+```sh
+claude-jam host --tmux work-jam --port 7779 --cwd ~/Code/other
+```
+
+Each jam gets its own port, its own state dir (`$TMPDIR/claude-jam-<port>`) and its own tmux
+socket. `claude-jam host` on a name already held by one of claude-jam's own offers
+`[a]ttach as host · [n]ew session (claude-jam-2) · [e]nd it and start fresh · [c]ancel`.
+
+## Ending it
+
+```sh
+claude-jam sessions          # what is running: name, port, state, uptime, who is here, cwd
+claude-jam sessions --json   # the same, for a script
+claude-jam end [name]        # end one. No name and one jam → that one; several → a numbered picker
+claude-jam end --all         # after an explicit confirmation, re-verifying every one
+claude-jam clean             # remove state dirs whose session is gone, and only those
+claude-jam host --attach     # reopen your client on a jam that is still running
+```
+
+`/end` inside the client does the same, after `really end this jam for everyone? [y/N]`.
+
+Closing your client does **not** end the jam: you are asked
+`this jam is still running (2 guests connected) — [k]eep it running · [e]nd it · [c]ancel`.
+A stdin that is not a terminal counts as **keep**, so nothing destructive happens because nobody
+was there to answer.
+
+**claude-jam only ever ends a tmux session it created.** On creation it stamps
+`@claude-jam-owned <state-dir>` on the session and writes `session.json` into that directory;
+ending anything requires that pair to line up for the exact name you gave. There is no name
+pattern, no filtered sweep over `tmux list-sessions`, no `kill-server`, and `--all` re-verifies
+every session it touches. A session started by claude-jam 0.18.0 carries the older `@jam-owned`
+marker and is still recognised — that name is read as well as the new one.
+
+## Next
+
+[Joining a Jam](Joining-a-Jam) · [Remote Access](Remote-Access) ·
+[Files and Export](Files-and-Export) · [Security Model](Security-Model) ·
+[Troubleshooting](Troubleshooting)
