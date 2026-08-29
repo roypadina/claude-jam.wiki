@@ -49,8 +49,8 @@ npm install
 ./claude-jam --help
 ```
 
-There is no build step. `npm install` pulls four runtime dependencies (`ws`, `ink`, `react`,
-`@inkjs/ui`, plus `ink-text-input`) and nothing else. Run it as `./claude-jam …` from the
+There is no build step. `npm install` pulls five runtime dependencies (`ws`, `ink`, `react`,
+`@inkjs/ui` and `ink-text-input`) and nothing else. Run it as `./claude-jam …` from the
 checkout, or `npm link` to put both commands on your PATH.
 
 ## Verify

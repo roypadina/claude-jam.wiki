@@ -229,6 +229,8 @@ usage: claude-jam                  (no arguments) the launcher menu: host, join,
 
 ```
 claude binary: /…/claude
+shared-session contract → /…/claude-jam-7788/system-prompt.txt (--append-system-prompt-file, survives /compact)
+
 claude-jam up. session <uuid>
   tmux: agentcheck on socket claude-jam-7788 (windows: daemon, claude) — detached;
         `tmux -L claude-jam-7788 attach -t agentcheck:claude` for the raw TUI
@@ -252,7 +254,11 @@ ending jam "agentcheck" (port 7788, session <first 8>)
   tmux session agentcheck is gone
 ```
 
-with exit code 0. Verified 2026-08-29 on node 24.15 / tmux 3.7c / claude 2.1.251, macOS.
+with exit code 0. Verified 2026-08-30 on node 24.15 / tmux 3.7c / claude 2.1.251, macOS.
+
+One more line appears **only if** `CLAUDE_CONFIG_DIR` is set, naming the profile the jam will
+run under — `claude profile: /…/.claude-work2`. Its absence is normal; its presence is not a
+failure.
 
 **If step 2 hangs**, claude is probably showing the trust dialog for `--cwd`: attach with
 `tmux -L claude-jam-7788 attach -t agentcheck:claude`, answer it, `Ctrl-b d` to detach, and
