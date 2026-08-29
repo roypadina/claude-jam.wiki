@@ -135,17 +135,22 @@ a search across the codebase.
 
 ## Tests
 
-`node --test test.mjs` — 283 tests, all against the pure functions in `lib.mjs`, all under a
-second. Two of them are lints: no user-visible string may print a bare `jam` command form, and no
-module outside `platform.mjs` may spawn a platform binary.
+`node --test test.mjs` — 389 tests, all against the pure functions in `lib.mjs`, all under a
+second. Four of them are lints: no user-visible string may print a bare `jam` command form; no
+module outside `platform.mjs` may spawn a platform binary; `--help` and `/menu` must name the
+same host flags; and `MANUAL.md` must name every command the tool has.
 
-Thirteen end-to-end smokes live in `scripts/`, with the full recipe in `SPEC.md` under
-*"Running the thirteen end-to-end smokes"*. Six need a daemon of yours and run in a fixed order;
-a seventh needs a knock-only one. The remaining six bring their own everything, and all but one
+Eighteen end-to-end smokes live in `scripts/`, with the full recipe in `SPEC.md` under
+*"Running the end-to-end smokes"*. Six need a daemon of yours and run in a fixed order; a
+seventh needs a knock-only one. The remaining eleven bring their own everything, and all but one
 of those (`smoke-perm.mjs`, which drives a real permission prompt) need no `claude` at all — the
 pane is a stand-in, and `smoke-answer.mjs` paints the real `tmux capture-pane` captures from
 `fixtures/pane/` into it, so tmux, the daemon and both wire protocols are real while only
-claude's redraw is imitated.
+claude's redraw is imitated. `smoke-peer.mjs` does the same for the peer executor
+(`scripts/fake-claude.mjs`), which is what makes the trust-boundary assertions facts on disk
+rather than claims.
+
+The full sweep is the release gate: a red suite stops the release, and is never released over.
 
 ## Next
 

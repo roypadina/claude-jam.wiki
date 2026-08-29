@@ -160,7 +160,7 @@ exactly what it discloses.
 | `id` | `6d2b8f41` | eight characters of the session id, so two jams are tellable apart |
 | `access` | `knock` / `token` / `invite` | which KIND of door this is, never the credential |
 | `view` | `yes` / `no` | whether a browser view exists — not its URL, which contains the view key |
-| `v` | `0.18.0` | the claude-jam version |
+| `v` | `0.21.0` | the claude-jam version |
 
 **What is never in it:** the token, an invite secret, the working directory, any path, the view
 key, the hook secret. That is enforced by construction rather than by a redaction pass — the

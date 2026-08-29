@@ -54,15 +54,17 @@ The command is **`claude-jam`**. `jam` is still installed as a deprecated alias 
 
 ## Not built yet
 
-These are designed in `SPEC.md` and **do not exist** in the shipped tool. If a page here does
-not describe something, assume it is not there:
+If a page here does not describe something, assume it is not there:
 
-- LAN discovery and named jams (`claude-jam join --name <jam>` with no address)
-- join/knock **sounds**
-- `/nudge` — getting another human's attention
-- auto-allowing uploads from an already-admitted guest
-- guest-side scrollback beyond the replayed history
-- **Windows.** macOS and Linux only. The platform seam exists; no Windows implementation does.
+- **Windows.** macOS and Linux only. The platform seam exists — `platform.mjs` is the one module
+  allowed to spawn a platform binary, and a test enforces that — but no Windows implementation
+  does. Linux is built but thinly proven: the sound path (`paplay`/`aplay`) has never been run,
+  and discovery needs Apple's `dns-sd`, with no avahi fallback yet.
+
+Five things that used to be on this list have since shipped, and each has a page: LAN discovery
+and named jams (`claude-jam find`, `--jam-name`), join/knock **sounds** (`--no-sound`, `/sound`),
+`/nudge`, auto-allowing uploads from an already-admitted guest (`--uploads auto`), and guest-side
+scrollback past the replayed history (PgUp, against the host's real pane).
 
 ## Repo
 

@@ -103,6 +103,8 @@ claude to show you that block and wait for your confirmation before re-running w
 | `--tunnel` | off | a Cloudflare quick tunnel (needs `cloudflared`) |
 | `--funnel` | off | Tailscale Funnel instead (needs `tailscale`) — mutually exclusive with `--tunnel` |
 | `--replay <N>` | a default backlog | how many transcript events a joining guest is shown |
+| `--history <N>` | `2000` (cap `20000`) | how many events the jam keeps at all, for replay and for `/history`. `--replay` is how much of that a joining guest is shown |
+| `--peer-tasks` | **off** | let your claude hand work to a guest's own Claude Code, on that guest's account and quota. Off unless you pass it, and even then nothing runs until that guest types `/peer on` and approves each individual task. See [Peer Tasks](Peer-Tasks) |
 | `--answers host\|anyone` | `anyone` | who may `/answer` a **question**. Permissions are always yours |
 | `--uploads ask\|auto\|off` | `ask` | whether you are asked about every file a guest sends. See [Files and Export](Files-and-Export#whether-the-host-is-asked-at-all---uploads) — the caps never move |
 | `--upload-quota <n>[MB\|files]` | 40 files / 200 MB | how much an `auto` session may take before it falls back to asking |
@@ -119,7 +121,10 @@ claude to show you that block and wait for your confirmation before re-running w
 | `--no-prompt` / `--keep-on-exit` / `--end-on-exit` | prompt | answer the on-exit question up front |
 | `-- <claude args>` | — | everything after `--` goes to claude verbatim |
 
-`claude-jam host --help` prints the same list.
+`claude-jam host --help` prints the same flags in a shorter form, and `/menu → Help & guides`
+lists them with the same descriptions. This table also carries a few that `--help` leaves out
+because they are rarely wanted — `--view-port`, `--no-popup`, `--no-token-in-context` and
+`--no-attach`.
 
 ## Letting people in
 

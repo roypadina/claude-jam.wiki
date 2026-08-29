@@ -157,6 +157,8 @@ too. Typing `/` raises a dim list of claude-jam's own commands.
 | `/send <path>`, `/paste [caption]` | upload a file to the host (they approve) |
 | `/get [name]` | save a file the host offered into `./jam-downloads/` |
 | `/export` | take the transcript home (the host approves) |
+| `/peer [on\|off\|never]` | whether the host's claude may ask **your** Claude Code to do work, on your machine and your quota. Off until you turn it on, every task still needs your approval, and `never` settles it for the session — see [Peer Tasks](Peer-Tasks) |
+| `/peers`, `/peers log` | who has opted in · the audit trail, which both sides can read |
 | `/quit` | leave. The jam keeps running |
 
 Three of **claude's own** commands run for you with no round trip at all: `/cost`, `/status` and
