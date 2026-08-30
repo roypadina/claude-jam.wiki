@@ -225,10 +225,18 @@ walks the registry and asserts every entry is masked on every funnel, including 
 value can wrap at; the other lints `host.mjs` so a funnel cannot be handed a hand-picked subset.
 **A fifth secret that is not registered fails a test instead of appearing on somebody's screen.**
 
-**Invite secrets are deliberately not registered.** Only `inviteHash(secret)` is persisted, so the
-plaintext exists in exactly one frame — the `/invite` reply to the host who asked for it — and in
-no file, log line or pane. A needle for a value the daemon does not retain would be a scrub that
-quietly never runs.
+**Invite secrets are deliberately not registered, and that was checked rather than assumed.** They
+are the obvious fourth candidate, and the answer is counter-intuitive: only `inviteHash(secret)` is
+persisted, so the plaintext exists in exactly one frame — the `/invite` reply to the host who asked
+— and is then dropped. Measured on a real jam after minting a link, the plaintext was in **none**
+of the eight files in the state dir (`invites.json` holds id, hash, name, uses, maxUses, expires,
+revoked and createdAt, and no secret), not in the daemon log, and not on the pane. The route that
+leaked the hook secret cannot reach an invite secret at all.
+
+Registering one would make things **worse**. A needle only masks a value the daemon still holds, so
+the daemon would first have to start retaining every live invite's plaintext — creating the
+exposure in order to close it. **A discarded secret cannot be printed**, which is the stronger
+property, and it is why the registry has three entries rather than four.
 
 The pattern masker also learned the **quoted-JSON** shape, case-insensitively, since that is what
 hid this. The unquoted `.env` rule stays upper-case-only on purpose: this runs on a code screen.
