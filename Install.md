@@ -1,14 +1,22 @@
 # Install
 
-macOS and Linux. There is no Windows build — see [Home](Home#not-built-yet).
+**Hosting** a jam is macOS and Linux — the host *is* tmux. Windows hosts through **WSL2**: install
+claude-jam inside the distribution and run it there, where tmux and `claude` both live. A native
+Windows host was investigated and dropped (nothing reattaches to a running ConPTY, so the host's
+own operator would be the one person stuck on the slow proxied path).
+
+**Joining** is macOS, Linux, and — since v0.32 W1 — **Windows, natively**: node ≥ 22 and Windows
+Terminal, no WSL and no tmux. Read
+[The Windows client, honestly](#the-windows-client-honestly) before you rely on it: it is
+implemented and unit-tested on real Windows in CI, and **no human has run it yet.**
 
 ## Prerequisites
 
-**Required.** Without one of these nothing runs:
+**Required to HOST.** A guest needs only the first row:
 
 | what | why | check |
 | --- | --- | --- |
-| **node ≥ 22** | the daemon and both clients | `node --version` |
+| **node ≥ 22** | the daemon and both clients — the only thing a guest needs | `node --version` |
 | **tmux** | the host's session *is* a tmux session | `tmux -V` |
 | **claude** on PATH | the actual Claude Code CLI | `claude --version` |
 
@@ -23,7 +31,54 @@ macOS and Linux. There is no Windows build — see [Home](Home#not-built-yet).
 | `pngpaste` | `/paste` is faster | macOS falls back to `osascript`, which is built in |
 
 A guest needs **node, tmux is not required for them**, and the `claude` CLI is not required
-either — a guest only runs the client.
+either — a guest only runs the client. On Windows a guest also needs **Windows Terminal**.
+
+## npm (any platform, and the only Windows path)
+
+```sh
+npm i -g claude-jam
+```
+
+The same package Homebrew ships, and it installs the same two commands. It needs node ≥ 22 and
+nothing else — no tmux and no `claude` are required to *join* a jam.
+
+Upgrading: `npm i -g claude-jam@latest`. Uninstalling: `npm rm -g claude-jam`.
+
+## The Windows client, honestly
+
+**Implemented, unit-tested on real Windows in CI, and never run by a human.** Nobody working on
+claude-jam has a Windows machine. Every decision the Windows code makes is a pure function
+asserted on a `windows-latest` runner on every push — the PowerShell argv for a clipboard read,
+the `%APPDATA%` path, the ACL that replaces `0600`, the sound table, the key sequences, the
+terminal check — and the client's entry point is spawned and checked there for real. What no
+runner can do is look or listen: **no toast has been seen, no sound heard, no key pressed in
+Windows Terminal, no jam joined from Windows.**
+
+```powershell
+npm i -g claude-jam
+claude-jam join <invite-link>
+```
+
+- **Windows Terminal is required.** It ships with Windows 11 and is a free Microsoft Store install
+  on Windows 10. The legacy `cmd.exe` console is refused by name, with the reason, rather than
+  painting escape codes at you — it has no alternate screen buffer and no ANSI by default. Git
+  Bash (mintty), ConEmu with ANSI on, and the VS Code terminal work too. `JAM_ASSUME_ANSI=1`
+  skips the check if you are certain.
+- **Client only.** `claude-jam host`, the launcher menu, `sessions`, `invite`, `find`, `end` and
+  `clean` all refuse with the WSL2 route; `claude-jam` with no arguments prints that instead of
+  a menu.
+- **No F3.** It attaches tmux on the machine running it, and that machine is the host's. F2 (the
+  live view), `/answer`, `/send`, `/paste`, `/export`, `/c`, `/ping` all work.
+- **Shift+Enter needs one line of config**, because Windows Terminal sends a plain Enter for it.
+  End a line with `\`, or add to the `actions` array in WT's `settings.json`:
+  ```json
+  { "command": { "action": "sendInput", "input": "\\u001b[13;2u" }, "keys": "shift+enter" }
+  ```
+- **No `0600`.** Private files get an NTFS ACL granting only your account
+  (`icacls /inheritance:r /grant:r <you>:F`) — the equivalent, not the same thing.
+
+If you try it, please report what happened, including what looked wrong. That is the only way any
+of this becomes verified. The per-capability table lives in the repo at `docs/COMPATIBILITY.md`.
 
 ## Homebrew
 
@@ -99,6 +154,12 @@ jam --help      # same output — it execs claude-jam
 | `./jam-session-<id>.jsonl` | a transcript you took with `/export` | never automatically |
 
 `$XDG_CONFIG_HOME` is honoured for the history file when it is set to an absolute path.
+
+On **Windows** those paths are `%TEMP%\claude-jam-<port>\` and
+`%APPDATA%\claude-jam\history`. There are no mode bits there: the same files get an NTFS **ACL**
+granting only the current user (`icacls /inheritance:r /grant:r <you>:F`, and `(OI)(CI)` on the
+directory so what is created inside it inherits the single entry). That is the equivalent of
+`0700`/`0600`, not the same mechanism, and it is worth knowing which one you are relying on.
 
 Nothing global is touched: the Claude Code hooks live in a generated `settings.json` passed with
 `--settings`, and the tmux key binding lives on claude-jam's **own** tmux server (socket
