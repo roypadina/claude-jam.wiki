@@ -135,19 +135,27 @@ dir. No secret ever travels on an argv (an argv is in `ps`) — the launcher han
 the key's **path** (`--host-key-file`), and the client reads the file.
 
 **On Windows there are no mode bits, and claude-jam does not pretend otherwise (v0.32 W1).**
-`0600` and `0700` are POSIX; on Windows the same files and directories get an **NTFS ACL with one
-entry**: `icacls <path> /inheritance:r /grant:r <DOMAIN\user>:F`, plus `(OI)(CI)` on a directory so
-what is created inside it inherits that single entry. `/inheritance:r` is the load-bearing half —
-it drops the entries the path inherited from its parent, which is what makes the grant list
-*exactly* the current user rather than the user plus SYSTEM plus Administrators. Read it back with
-`icacls <path>` if you want to see it.
+`0600` and `0700` are POSIX; on Windows the same files and directories get an **NTFS ACL**:
+`icacls <path> /inheritance:r /grant:r <DOMAIN\user>:F`, plus `(OI)(CI)` on a directory so what is
+created inside it inherits the grant. `/inheritance:r` is the load-bearing half — it drops the
+entries the path inherited from its parent. Read it back with `icacls <path>` if you want to see it.
+
+**A file reduces to one entry; a directory does not.** That distinction is measured, not intended
+— the first Windows CI run this project ever had (2026-08-30) is what found it. On a **file** the
+grant list comes back as *exactly* the current user. On a **directory** the same call exits 0 and
+the list is the owner **plus `NT AUTHORITY\SYSTEM` plus `BUILTIN\Administrators`**, and applying it
+a second time changes nothing. Those two principals can read anything on the machine whatever a
+DACL says, so this is a weaker guarantee rather than a hole — and CI now asserts the true one: the
+owner is granted, and **no principal beyond those three** (no `Users`, no `Everyone`, no
+`Authenticated Users`) ever appears.
 
 Two honest caveats. If the ACL cannot be applied (no `%USERNAME%`, `icacls` missing), claude-jam
 does **not** fail the write: the file keeps the ACL it inherited from `%APPDATA%` or `%TEMP%`,
 which is inside your own profile — a degradation, not an exposure. And this path is verified only
 by CI on a `windows-latest` runner, which writes a real file and reads the real ACL back; **no
 human has watched it work.** There is also no Windows host yet, so today the only file this
-applies to on Windows is a client's own input history.
+applies to on Windows is a client's own input history — and no state directory is created there
+at all, which is why the directory finding above changes nothing that ships today.
 
 **Why a file and not the address.** Until v0.34 the address was the whole gate. Every relay
 claude-jam offers proxies to `http://localhost:<port>`, so a socket that crossed the public
