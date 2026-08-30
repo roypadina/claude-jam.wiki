@@ -46,6 +46,7 @@ The command is **`claude-jam`**. `jam` is still installed as a deprecated alias 
 | **[Hosting a Jam](Hosting-a-Jam)** | starting one, every flag, letting people in, ending it |
 | **[Joining a Jam](Joining-a-Jam)** | the guest's whole world: joining, the two views, every command, the keys |
 | **[Remote Access](Remote-Access)** | LAN, Tailscale, `--tunnel`, `--funnel`, and what breaks over a long session |
+| **[Windows (WSL2) Host](Windows-WSL2-Host)** | hosting from Windows: setup, the state-dir rule, `C:\` and `\\wsl$` paths, who can reach the jam, and the checklist that settles it |
 | **[Files and Export](Files-and-Export)** | `/send`, `/paste`, `/get`, `/export`, and resuming a transcript on your own machine |
 | **[Security Model](Security-Model)** | which gates are real, which are only instructions to the model, and what to assume |
 | **[Peer Tasks](Peer-Tasks)** | the host's agent dispatching work to a guest's own Claude Code: the two switches, what a guest is agreeing to, how to say no, and the open compliance question |

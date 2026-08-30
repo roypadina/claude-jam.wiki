@@ -231,3 +231,22 @@ ask: *"how does this jam work?"* — and get an accurate answer rather than a gu
 
 [Install](Install) · [Hosting a Jam](Hosting-a-Jam) · [Joining a Jam](Joining-a-Jam) ·
 [Architecture](Architecture)
+
+## Hosting from Windows (WSL2)
+
+- **"refusing to use this jam's state dir /mnt/c/…"** → the jam's state directory cannot live on a
+  Windows drive: DrvFs reports mode `0777` for everything and `chmod` there does nothing. Run the
+  jam with `$TMPDIR` on the Linux side (the default `/tmp` is), or
+  `claude-jam host --state ~/.claude-jam-state`. Your project can stay on `/mnt/c`.
+  See [Windows (WSL2) Host](Windows-WSL2-Host).
+- **A friend cannot reach the jam, but you can from Windows** → WSL2 is a VM behind NAT. The
+  address in the join block is the VM's; `localhost` works from Windows on the same PC, and anyone
+  else needs `networkingMode=mirrored`, a `netsh portproxy` rule, or `--tunnel` (which needs
+  neither, because it dials out).
+- **`/send C:\Users\…` says "no such file"** → check the path it printed. claude-jam translates
+  `C:\` to `/mnt/c/`, so a failure there usually means `[automount] root` in `/etc/wsl.conf` has
+  moved the mount point — the path it names is what it tried.
+- **`/paste` refuses, naming interop** → Windows-binary interop is off in this distribution, so the
+  Windows clipboard is unreachable. `/send <path>` is unaffected.
+- **`claude-jam find` says there is no `dns-sd`** → correct, and it is not fixable: LAN discovery
+  needs Apple's tool, which Linux does not have. Use an invite link.

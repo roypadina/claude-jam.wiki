@@ -21,8 +21,15 @@ the file lands in **`<host-cwd>/jam-uploads/`** and claude is told to look at it
 - The name is sanitized on both sides — a name with a path in it is refused, and a collision gets
   a numbered suffix rather than overwriting.
 - One transfer in flight per person; a second while the first is still going is refused.
-- `/paste` is **macOS only**: it reads a PNG off the mac clipboard (`pngpaste` when installed,
-  otherwise the built-in `osascript`). Elsewhere, save the image and `/send` it.
+- `/paste` reads a PNG off the clipboard, and where it can do that depends on the machine YOU are
+  on: **macOS** (`pngpaste` when installed, otherwise the built-in `osascript`), **Windows**
+  (PowerShell's `Get-Clipboard -Format Image`), and **inside WSL2**, where the clipboard is the
+  Windows one and claude-jam reaches it through interop — unverified, see
+  [Windows (WSL2) Host](Windows-WSL2-Host). On plain Linux there is no clipboard image to read and
+  it says so: save the image and `/send` it.
+- Under WSL2, `/send` also accepts the Windows spelling of a path — `/send C:\Users\you\shot.png`
+  and `/send \\wsl$\Ubuntu\home\you\x` both work. Another distribution's `\\wsl$` path and any
+  other UNC path are refused by name rather than guessed at.
 
 ### Whether the host is asked at all (`--uploads`)
 

@@ -5,6 +5,11 @@ claude-jam inside the distribution and run it there, where tmux and `claude` bot
 Windows host was investigated and dropped (nothing reattaches to a running ConPTY, so the host's
 own operator would be the one person stuck on the slow proxied path).
 
+Hosting from Windows has a page of its own — [Windows (WSL2) Host](Windows-WSL2-Host) — covering
+the setup, the one hard rule about where the jam's state directory may live, `C:\` and `\\wsl$`
+paths, and who can actually reach a jam inside a NAT'd VM. **Nobody on this project has a Windows
+machine**, so read the honesty note at the top of it first.
+
 **Joining** is macOS, Linux, and — since v0.32 W1 — **Windows, natively**: node ≥ 22 and Windows
 Terminal, no WSL and no tmux. Read
 [The Windows client, honestly](#the-windows-client-honestly) before you rely on it: it is
