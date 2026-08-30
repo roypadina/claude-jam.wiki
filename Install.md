@@ -35,14 +35,26 @@ either — a guest only runs the client. On Windows a guest also needs **Windows
 
 ## npm (any platform, and the only Windows path)
 
+**Not on the registry yet.** As of 0.23.0 `claude-jam` has never been published to npm, so this
+command 404s:
+
 ```sh
-npm i -g claude-jam
+npm i -g claude-jam            # NOT YET PUBLISHED — 404 until it is
+```
+
+Until it is, use a local tarball. It installs the identical package, from the same `files` list,
+through the same `bin` shim — which is what makes it a fair rehearsal of the published path:
+
+```sh
+git clone https://github.com/roypadina/claude-jam && cd claude-jam
+npm install && npm pack        # → claude-jam-0.23.0.tgz
+npm i -g ./claude-jam-0.23.0.tgz
 ```
 
 The same package Homebrew ships, and it installs the same two commands. It needs node ≥ 22 and
 nothing else — no tmux and no `claude` are required to *join* a jam.
 
-Upgrading: `npm i -g claude-jam@latest`. Uninstalling: `npm rm -g claude-jam`.
+Once published: upgrading is `npm i -g claude-jam@latest`, uninstalling `npm rm -g claude-jam`.
 
 ## The Windows client, honestly
 
@@ -55,7 +67,10 @@ runner can do is look or listen: **no toast has been seen, no sound heard, no ke
 Windows Terminal, no jam joined from Windows.**
 
 ```powershell
-npm i -g claude-jam
+# NOT on npm yet — build the tarball, then install it globally.
+git clone https://github.com/roypadina/claude-jam; cd claude-jam
+npm install; npm pack
+npm i -g .\claude-jam-0.23.0.tgz
 claude-jam join <invite-link>
 ```
 
