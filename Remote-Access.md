@@ -71,8 +71,23 @@ claude-jam remote off|tunnel|funnel [--jam NAME] [--reissue]   # from a shell
 - `/menu → Access → Remote`
 
 **Nobody already connected is dropped.** A mode that cannot run here says why, with the exact
-fix. When a relay comes up, host clients get `tunnel ready: <the whole join command>` rather than
-a silent refresh.
+fix. When a relay comes up, host clients get `tunnel ready: <the whole join command> · give it a
+few seconds — the edge needs a moment before the first join works` rather than a silent refresh.
+
+**Those few seconds are measured, not a hedge.** cloudflared reports the hostname as soon as it
+has one; the Cloudflare edge needs another **~2.5 s** before it will route to it. Timed on a
+2 h 10 m tunnel soak, 2026-08-30:
+
+```
+21:10:51.616  tunnel up: sally-consideration-visitor-autos.trycloudflare.com
+21:10:51.922  guest socket error, then closed code=1006      (306 ms later)
+21:10:54.142  guest connected                     (2.53 s after the URL was published)
+```
+
+A person pasting a link into a chat is slower than that, and a client reconnects on its own, so
+in practice it costs nothing — it was the entire explanation for that soak's single reconnect.
+It matters if you are **scripting** a join: sleep a few seconds after the line appears, or expect
+one `1006` and a retry.
 
 Links minted earlier carry the old address, so the switch offers `--reissue` to mint every live
 link again — and it **waits for the new hostname first**, because minting immediately would
