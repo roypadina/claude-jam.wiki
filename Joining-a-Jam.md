@@ -70,7 +70,7 @@ through to a knock — you are never silently rejected.
 
 | flag | what it does |
 | --- | --- |
-| `--name <X>` | who you are. 1–24 characters of letters, digits, space, `_` or `-`. Two live participants can never share a name |
+| `--name <X>` | who you are. 1–24 characters of letters, digits, space, `_` or `-`. Two live participants can never share a name: with a token or an invite link a clash is refused at once, and if you are **knocking** you simply join as `Dana-2` and are told so (see [Security Model](Security-Model#admission)) |
 | `--token <v>` | the shared token, when the host uses one |
 | `--basic` | the plain readline client: transcript only, no live view, no F2/F3/PgUp, no command list. Chosen automatically when stdin is not a tty. `/history` still works |
 | `--host` | a label the host's own client passes; it decides what is rendered, never what is allowed |

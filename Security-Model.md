@@ -19,13 +19,21 @@ These are enforced in code, have tests, and a refusal carries its own reason.
   reject: it falls through to a knock, so rotating a token strands nobody.
 - **Knock** — the host answers per person, live. Knocks expire after **2 minutes**, at most 10
   wait at once, and two live participants can never share a name (attribution is by name).
+  **When you are told about a name clash depends on whether you have authenticated** (v0.22.1): a
+  token or invite holder is refused at once and by name, a knocker is not told at all, and their
+  clash is settled at admission — they join as `Dana-2` and are told so. See below.
 - **Invite link** — `cjam1_<base64url>`, carrying a name, a per-invite secret, the addresses and
   an expiry. The daemon stores only a **hash** of each secret, in the 0700 state dir. A link is
   individually revocable, name-bound, expiring and countable (`--uses`).
 - **Invite-only** — knocks are refused outright, with the reason.
 - Anything wrong with a link (tampered, expired, revoked, used up, name already connected) is
   said out loud and falls through to a knock. A `cjam2_…` link from a future format is a clean
-  "update claude-jam", not a parse error.
+  "update claude-jam", not a parse error. Before 0.22.1 the last of those five — *name already
+  connected* — was the exception: it was said out loud and then the socket was **closed** 4409.
+  It now falls through like the other four, so somebody whose own laptop woke up and reconnected
+  on the same link while their stale socket was still in the roster is no longer locked out; the
+  host is told which name it clashes with, and approving seats them as `Yossi-2`, never as a
+  second Yossi.
 
 **The link is a blob, and the daemon believes none of it.** Driven on 2026-08-30 against a real
 jam: rewriting the `name` inside the blob (and separately the `name` in the hello) admitted the
@@ -42,12 +50,29 @@ point somewhere else, but that is no more than what pasting a `ws://` URL alread
 were sent is only as trustworthy as whoever sent it, and claude-jam cannot tell you otherwise. The
 addresses are not a second credential and nothing is authenticated *by* them.
 
-**One thing a stranger CAN learn in knock or token mode.** A hello naming somebody who is already
-in the jam is refused `the name "X" is already taken here` **before** any admission, so the roster
-can be probed name by name with no token — the refusal that helps a real joiner fix a clash is also
-an oracle. Invite-only mode does not leak it (its refusal comes first). Whether that trade is worth
-changing is open; nothing else is available pre-approval — a waiting knocker holds exactly one
-`{state: 'pending'}` frame, with no jam name, no host name, no cwd and no token.
+**Authenticate first, then answer anything about the roster** (v0.22.1). Until 0.22.0, a hello
+naming somebody already in the jam was refused `the name "X" is already taken here` and closed 4409
+**before any admission** — so the roster could be probed name by name with no token and no
+approval, unlimited: the close happened above the pending set, so the 10-knock cap never applied
+and every attempt was a fresh socket. Measured 2026-08-30 against a real jam: probing `Roy`,
+`Dana` and `Nobody` returned 4409, 4409 and a pending knock, which is the whole roster.
+
+The fix is **ordering, not silence**, because silence would have cost the join UX:
+
+- a **token or invite holder** is told at once, by name, exactly as before — they have proved they
+  belong here, and being told is the point;
+- a **knocker** has nothing to authenticate with yet, so the clash is not answered at all. It is
+  settled when the host lets them in: they join as `Dana-2` and are told that is the name their
+  messages are attributed to. After the fix, probing `Roy`, `Dana` and `Nobody` returns the
+  identical `{state: 'pending'}` — indistinguishable;
+- the **host** is told, on the frame they approve from: `⚑ Dana wants to join (…) — "Dana" is
+  already here, so they will join under another name`. Without that line an unauthenticated
+  stranger could make the approval bar read a name that is in the room — the host's own — with
+  nothing saying it was not them.
+
+Invite-only mode never leaked it, because its refusal comes first. And nothing else is available
+pre-approval: a waiting knocker holds exactly one `{state: 'pending'}` frame, with no jam name, no
+host name, no cwd, no session id and no token.
 
 ### The approval ladder
 
