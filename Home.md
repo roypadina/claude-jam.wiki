@@ -62,9 +62,12 @@ If a page here does not describe something, assume it is not there:
   run it.
 - **Linux is built, and thinly proven — but less thinly than it was.** A `ubuntu-latest` CI leg runs
   the unit suite and three real-entry-point checks on every push, including the state-directory
-  privacy gate that only Linux can actually attack. What is still unproven there: **hosting** (no
-  tmux/claude/pty path has ever run on Linux), and whether the join/knock **sounds** are audibly
-  distinguishable — the choice of player and file is tested, but nobody has heard one.
+  privacy gate that only Linux can actually attack — and all of it has been run on real Linux
+  (2026-08-30), green, with the takeover attempted as two genuinely different user accounts and
+  correctly refused. What is still unproven there: **hosting** — the tmux, `claude` and terminal
+  half got one attempt and reached about a third of it, so nobody has pressed F3 or watched claude's
+  screen mirror on Linux — and whether the join/knock **sounds** are audibly distinguishable, since
+  the choice of player and file is tested but nobody has heard one.
 - **LAN discovery on Linux is not supported, and that is a decision rather than a gap.** `dns-sd` is
   Apple's Bonjour CLI; the avahi-native path was deliberately not built, because avahi's output is a
   different format and a parser written from a man page is a guess. Installing `avahi-utils`

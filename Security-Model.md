@@ -218,12 +218,19 @@ and is measured on macOS against real filesystem objects: a planted `0777` direc
 nothing written into it, a symlink where the state dir belongs is refused, a parent that cannot be
 searched is refused rather than assumed private, and — the check that matters most, because a gate
 which refused every Linux host would be worse than the bug — an ordinary jam under a genuinely
-world-writable (`1777`) parent is **not** refused. Since 0.23.3 all of those run on a Linux CI leg on
-every push as well, where `/tmp` really is `1777` and a second real user account is available to
-plant the directory. What has **not** happened is somebody running the original attack as two real
-logins on a real shared Linux box, and no WSL2 install has been tried with its state directory on a
-mounted Windows drive (`/mnt/c`), where the filesystem reports emulated metadata and one of two
-different refusals should fire.
+world-writable (`1777`) parent is **not** refused.
+
+Since 0.23.3 all of that runs on a Linux CI leg on every push, and it has been **run on real Linux**:
+Debian bookworm, as an ordinary non-root user, 2026-08-30. `/tmp` measured at mode `1777` as the
+argument always assumed; an ordinary jam under it starts; and — the experiment that actually matters
+— **a state directory created by a genuinely different user account (`nobody`) is refused, naming
+that user**, at mode `0700`, where the mode looks perfect and only the ownership check can catch it.
+That is the attack, run as two real uids, on the platform where it exists.
+
+What has still **not** happened: nobody has performed it as two people logged into a shared machine
+they actually use, and no WSL2 install has been tried with its state directory on a mounted Windows
+drive (`/mnt/c`), where the filesystem reports emulated metadata and one of two different refusals
+should fire. Which one fires there is unknown until somebody runs it.
 
 **The key is a credential.** It is never logged, never sent back in any frame the daemon builds,
 never in a `--help` example. Only its path is ever printed. It lives and dies with the state dir,
