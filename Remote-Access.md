@@ -103,8 +103,23 @@ claude-jam host … --view
 ```
 
 Needs `ttyd`. Serves the live TUI **read-only** at `http://jam:<token>@<host>:7778` (port + 1 by
-default, `--view-port` moves it). Each tab gets its own grouped tmux session, so viewers never
-move each other's screen. Over `--tunnel` or `--funnel` the view gets its own URL.
+default, `--view-port` moves it). Each tab gets its own grouped tmux session, born
+`read-only,ignore-size`, so viewers never move each other's screen — and never type into yours or
+resize it either. Over `--tunnel` or `--funnel` the view gets its own URL.
+
+Two things about that URL, both of which matter more than the feature does:
+
+- **It is a credential, and when a token is set it IS the join token.** A leaked view URL is a
+  leaked join link. `/token new` rotates both and kills the old view URL; `/kick` does not — it
+  closes a socket and changes no key, so someone you kick keeps the view until you rotate it or
+  turn the view off (`/menu → Access → Browser view`).
+- **Read-only is real as of 0.23.1, and was not before.** Earlier versions rested the claim on
+  `ttyd`'s own default, which flipped in ttyd 1.7.0 — so on an older `ttyd` (or any binary
+  `--view-ttyd` was pointed at) the view was *writable* while the tool printed "read-only". And
+  `ttyd` honours a **resize** even when it refuses input, so a viewer could shrink the host's live
+  claude pane to an unusable size from anywhere, including through a relay. Both are now enforced
+  on the tmux client instead, which holds whatever `ttyd` you have. See
+  [Security Model](Security-Model#the-remaining-sharp-edges).
 
 ## What breaks over a long session
 

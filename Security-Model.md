@@ -193,14 +193,45 @@ one helper:
 | `/export` | yes, since v0.34 |
 | the transcript → frame path (what everyone's client shows) | yes, since 0.22.0 |
 | the mirror rows (the live pane, F2) | yes, since 0.22.0 |
+| …and all three carry the **hook secret** too | since 0.23.1 — see below |
 
 The **join token** is scrubbed on the same three paths, and in knock mode that is the bigger of
 the two: a knock-admitted guest has no token at all, so learning it gains them something they were
 never given — persistence across a `/token` rotation, and the ability to hand out access.
 
-Scrubbing is by **known literal**, not by pattern. The daemon knows both real values, so it
-searches for exactly those; a pattern loose enough to catch a bare 64-hex key would also blank out
-commit shas and checksums on somebody's screen.
+Scrubbing is by **known literal**, not by pattern. The daemon knows the real values, so it searches
+for exactly those; a pattern loose enough to catch a bare 64-hex key would also blank out commit
+shas and checksums on somebody's screen.
+
+### The third secret, and why the list is now a registry (0.23.1)
+
+Two needles maintained by hand is *how* the next one got missed. The **hook secret**
+(`JAM_HOOK_SECRET`) authenticates the daemon's local control endpoints — admitting a knocker,
+ending the jam, minting an invite, switching a public relay on, dispatching a peer task, and every
+hook callback — and it is written to `<state>/session.json` as the lower-case field `"secret"`,
+which is the one shape the pattern masker deliberately ignored (its `.env` rule is upper-case-only
+so it does not blank out `const token = …` in every diff you watch). So the **exact route
+described above for `host.key` leaked this one instead**: measured 2026-08-30, a guest's mirror
+frame carried `"secret": "…"` in clear on a screen where the join token and the host key on the
+adjacent rows were both masked. Holding it was sufficient on its own — no host key, no join token —
+to reach those endpoints from a socket that looks local. The `--tunnel` path was already shut by
+0.21.1's proxy-header check; a plain SSH tunnel is not.
+
+Fixing the needle alone would leave the *fourth* credential in the same position, so the list
+stopped being hand-written. There is now **one registry** of every secret a daemon holds, with its
+mask and its validator; all four scrub funnels iterate it; `host.mjs` has a single expression that
+builds the secrets object and every funnel call uses it. Two tests are the forcing function — one
+walks the registry and asserts every entry is masked on every funnel, including every boundary the
+value can wrap at; the other lints `host.mjs` so a funnel cannot be handed a hand-picked subset.
+**A fifth secret that is not registered fails a test instead of appearing on somebody's screen.**
+
+**Invite secrets are deliberately not registered.** Only `inviteHash(secret)` is persisted, so the
+plaintext exists in exactly one frame — the `/invite` reply to the host who asked for it — and in
+no file, log line or pane. A needle for a value the daemon does not retain would be a scrub that
+quietly never runs.
+
+The pattern masker also learned the **quoted-JSON** shape, case-insensitively, since that is what
+hid this. The unquoted `.env` rule stays upper-case-only on purpose: this runs on a code screen.
 
 **The wrap is closed as of 0.22.1, and it was worse than "a ceiling".** 0.22.0 scrubbed one
 captured row at a time, so a secret **wrapped at the right margin** matched in neither half. That
@@ -355,6 +386,31 @@ token, and a discovered invite-only jam still refuses a knock outright. The `fin
 this on every printing, and the smoke proves it: a real connection to a found token jam, carrying
 only the address discovery handed out, is refused.
 
+**And `find` does not authenticate anybody — this is the direction that bites (fixed in 0.23.1).**
+mDNS is unauthenticated by construction: no signature, no identity, nothing to check. **Anybody on
+your network can publish a jam that looks exactly like somebody else's.** Reproduced 2026-08-30
+with a `dns-sd` registration of one's own claiming another jam's name, another host's name,
+`access=token` and `view=yes`: it listed beside the real jam and matched it in **every displayed
+column except the address** — and under it, `claude-jam find` printed a join command containing
+`--token <token>`, while the launcher made that a one-keypress pick whose preview echoed the real
+token to the terminal. A printed command is an instruction, so that line was the vulnerability
+regardless of what the human did next. Affected 0.19.0 (where `find` shipped) through 0.23.0.
+
+What changed, and what it means for you:
+
+- **No printed join command carries `--token` any more.** Discovery is an address hint and never a
+  destination for a credential.
+- **The address leads every row** — in the `find` table and in the launcher's Join screen. It is
+  the only field on a discovered row an attacker cannot forge into a match. It used to be last.
+- **Every listing says so**, once, under the table: an advertisement is unauthenticated, anybody on
+  this network can publish one, the address is the only field that cannot be faked.
+- **For a token jam, use an invite link.** A `cjam1_…` link carries a per-invite secret bound to
+  the host's own addresses, so a look-alike host cannot replay one — it is the safe way to admit
+  somebody who found you on the network. See [Joining a Jam](Joining-a-Jam).
+- **If you join by URL and type a token, confirm the address with the host out of band first.** The
+  launcher's token field names the address the token is about to be sent to, and the command it
+  prints shows `<your token>` rather than the value.
+
 **Tunnels are never advertised.** mDNS is link-local by design, and a tunnel exists for people
 who are not on this network. A `--tunnel` or `--funnel` URL is handed out by the host, never
 broadcast.
@@ -389,8 +445,21 @@ out on its own.
   that was already listening on that address; `--no-announce` hides the name, not the port. If
   you do not want a network reaching the daemon at all, that is a bind and a firewall question,
   not an announce one.
-- **The browser view is read-only but not anonymous**: its URL contains the view key as HTTP
-  basic auth (`http://jam:<key>@host:7778`), so the URL is the credential.
+- **The browser view is read-only, enforced on the tmux client — and its URL is the credential.**
+  Two things to know:
+  - *The URL is a credential, and when a token is set it IS the join token.* The view key is the
+    join token whenever one exists (one secret, so a friend needs only one thing), so **a leaked
+    view URL is a leaked join link** — send one only to somebody you would let into the jam.
+    `/token new` rotates both at once and kills the old view URL; `/kick` does **not** — it closes
+    a socket and changes no key, so someone you kick keeps the browser view until you rotate or
+    turn the view off.
+  - *Read-only means read-only as of 0.23.1, and did not before.* Every earlier version rested the
+    claim on ttyd's own default, which is version-dependent (ttyd 1.6.x and earlier are writable
+    with no flag) — and ttyd honours a **resize** even when it refuses input, so a viewer could
+    drag the host's live claude pane down to an unusable size from anywhere, including through a
+    public relay. Both are closed by making the viewer's grouped tmux session
+    `read-only,ignore-size`, which holds whatever `--view-ttyd` points at. `scripts/smoke-view.mjs`
+    proves it from the wire, including a step that deliberately runs a *writable* ttyd.
 - **The upload policy is a prompt setting, not a protection.** `--uploads auto` removes the
   *question*, never a guard: the sanitized basename, the traversal refusal, the 20 MB per-file
   cap, the one-transfer-in-flight rule, the `<cwd>/jam-uploads/` confinement, "nothing executed,

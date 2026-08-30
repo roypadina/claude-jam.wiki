@@ -13,16 +13,27 @@ claude-jam join          # no argument: pick one off that list, or paste a link
 ```
 
 ```
-# jam             host access view address
-1 payments debugging Roy  knock  no   alice-mac.local:7777
-2 the other one   Dana token  no   alice-mac.local:7779
+# address              jam             host access view
+1 alice-mac.local:7777  payments debugging Roy  knock  no
+2 alice-mac.local:7779  the other one   Dana token  no
 
-  payments debugging: claude-jam join ws://alice-mac.local:7777 --name <you>
-  the other one: claude-jam join ws://alice-mac.local:7779 --name <you> --token <token>
+  alice-mac.local:7777: claude-jam join ws://alice-mac.local:7777 --name <you>
+  alice-mac.local:7779: claude-jam join ws://alice-mac.local:7779 --name <you>   (token jam: ask
+    the host for an invite link, or confirm this address with them first)
 
 finding a jam is not being let into it: a knock still waits for the host, a token jam
 still wants its token, and an invite-only jam still wants a link.
+and a jam you found may not be the jam you think: an advertisement is unauthenticated —
+anybody on this network can publish one — so the address above is the only field that cannot
+be faked. Confirm it with the host before you type a token into it, or ask for an invite link
+(cjam1_…), which is bound to the host's own address and is useless to anybody else.
 ```
+
+**The address comes first, and that is deliberate (0.23.1).** Every other column comes out of a
+record anybody on the network can write, so the address is the only field an attacker cannot forge
+into a match — and the listing no longer prints `--token <token>` for anybody, because a printed
+command is an instruction and no tool should tell you to send your token to an address it learned
+from a broadcast. See [Security Model](Security-Model#announcing-on-the-local-network-mdns--what-it-tells-the-room).
 
 `claude-jam join` with no argument opens the launcher's Join screen on that same list. Pick a
 jam and it fills in the address and asks for what is still genuinely missing — your name always,
@@ -36,7 +47,7 @@ that the door is open:
 | what you found | what still has to happen |
 | --- | --- |
 | `knock` | you connect, the host sees `⚑ <you> wants to join` and accepts you. You wait |
-| `token` | you need the token. Ask the host for it — it is not in the advertisement |
+| `token` | you need the token. Ask the host for it — it is not in the advertisement. **Better: ask for an invite link instead.** A `cjam1_…` link is bound to the host's own addresses, so a look-alike advertisement cannot use one, while a token typed into the wrong address is simply gone |
 | `invite` | invite-only. A knock is refused; ask the host for a `cjam1_…` link and paste it |
 | `?` | the jam did not say. Try a knock — the daemon decides, and it will say no if it means no |
 
