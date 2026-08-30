@@ -39,7 +39,7 @@ either — a guest only runs the client. On Windows a guest also needs **Windows
 command 404s:
 
 ```sh
-npm i -g claude-jam            # NOT YET PUBLISHED — 404 until it is
+npm i -g @roypadina/claude-jam   # NOT YET PUBLISHED — 404 until it is
 ```
 
 Until it is, use a local tarball. It installs the identical package, from the same `files` list,
@@ -47,14 +47,16 @@ through the same `bin` shim — which is what makes it a fair rehearsal of the p
 
 ```sh
 git clone https://github.com/roypadina/claude-jam && cd claude-jam
-npm install && npm pack        # → claude-jam-0.23.0.tgz
-npm i -g ./claude-jam-0.23.0.tgz
+npm install && npm pack        # → roypadina-claude-jam-0.23.0.tgz
+npm i -g ./roypadina-claude-jam-0.23.0.tgz
 ```
 
 The same package Homebrew ships, and it installs the same two commands. It needs node ≥ 22 and
 nothing else — no tmux and no `claude` are required to *join* a jam.
 
-Once published: upgrading is `npm i -g claude-jam@latest`, uninstalling `npm rm -g claude-jam`.
+Once published: upgrading is `npm i -g @roypadina/claude-jam@latest`, uninstalling
+`npm rm -g @roypadina/claude-jam`. The **command** is still `claude-jam` either way — the scope
+is only how npm names the package.
 
 ## The Windows client, honestly
 
@@ -70,7 +72,7 @@ Windows Terminal, no jam joined from Windows.**
 # NOT on npm yet — build the tarball, then install it globally.
 git clone https://github.com/roypadina/claude-jam; cd claude-jam
 npm install; npm pack
-npm i -g .\claude-jam-0.23.0.tgz
+npm i -g .\roypadina-claude-jam-0.23.0.tgz
 claude-jam join <invite-link>
 ```
 
