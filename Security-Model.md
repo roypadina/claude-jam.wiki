@@ -177,6 +177,40 @@ you, with your own privileges — they could simply type into the pane. The key 
 against a local process and was never meant to be. What it stops is the **network** impersonating
 the filesystem.
 
+**That sentence assumed the state dir is private, and until 0.34.1 nothing checked (finding, fixed).**
+It is true of a directory claude-jam created. But the path is derived from the port —
+`$TMPDIR/claude-jam-<port>`, which with the defaults on **Linux and WSL2** is
+`/tmp/claude-jam-7777` — and `/tmp` is mode `1777`, so **another local user can create it first**.
+Three measured facts then line up:
+
+- `mkdirSync(dir, { recursive: true, mode: 0o700 })` does **not** re-apply the mode to a directory
+  that already exists (`0777` in, `0777` out), so a pre-created directory stays the planter's;
+- the daemon **reuses** an existing `host.key` on purpose — a restart must not demote a host client
+  that is still running — and checked only that the file *looked* like a key: 64 hex characters,
+  never the owner, never the mode. Its log line said `(0600)` about a mode it had never read;
+- `writeFileSync`'s `{ mode }` applies only when it **creates** the file (`0666` in, `0666` out),
+  so a pre-created world-readable `token.json` / `session.json` / `invites.json` is where the join
+  token, the hook secret and the invite store land.
+
+Reproduced end to end: a `0777` state dir with a planted `host.key`, a socket claiming
+`host: true` with that key granted host, `welcome` handing it the token-bearing join line, and one
+`{t:'key'}` frame typing `echo PWNED` into the real claude pane. The person who got there first is
+a *different* user, so "already a local user running as you" is exactly the premise that fails.
+
+Since **0.34.1** privacy is verified rather than assumed, at two independent gates:
+
+| gate | what it checks | on failure |
+| --- | --- | --- |
+| the **state dir**, at startup (both the launcher and the daemon run it) | not a symlink (`lstat`, never `stat`), owned by this uid, no group/other bit | `claude-jam host` refuses to start, naming the path, the reason and the way out |
+| the **key file**, in `loadHostKey` | the same three tests | the key is refused rather than reused, so **nobody is the host** — the same fail-closed state an unwritable key file already gave |
+
+`secureWrite` also re-applies `0600` after writing, and `token.json` goes through it now: it was
+the one state file written with no mode at all, so `0644` under the usual umask, inside a directory
+whose `0700` was the only thing protecting it. Both gates are POSIX; on Windows there is no
+`getuid()` and a `Stats` mode is synthesised, so only the symlink check applies and the NTFS ACL
+below remains the mechanism. The way out of a refusal is to remove that path, use another `--port`,
+or point `--state` somewhere only you can reach.
+
 **The key is a credential.** It is never logged, never sent back in any frame the daemon builds,
 never in a `--help` example. Only its path is ever printed. It lives and dies with the state dir,
 which goes when the jam ends.
@@ -193,7 +227,8 @@ one helper:
 | `/export` | yes, since v0.34 |
 | the transcript → frame path (what everyone's client shows) | yes, since 0.22.0 |
 | the mirror rows (the live pane, F2) | yes, since 0.22.0 |
-| …and all three carry the **hook secret** too | since 0.23.1 — see below |
+| the `--resume`/`--replay` seed (what a joiner's `welcome.history` shows) | yes, since **0.34.1** — it was the fifth funnel and it scrubbed nothing |
+| …and all four carry the **hook secret** too | since 0.23.1, and on the replay path since 0.34.1 |
 
 The **join token** is scrubbed on the same three paths, and in knock mode that is the bigger of
 the two: a knock-admitted guest has no token at all, so learning it gains them something they were
