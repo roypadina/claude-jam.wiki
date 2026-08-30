@@ -57,12 +57,55 @@ between the request and the approval is refused rather than answered. The free-t
 **A question is not a permission.** claude's own `AskUserQuestion` picker is a product decision,
 so anyone may answer it outright. A tool asking to be allowed keeps the ladder above.
 
-### Host-only, checked twice
+### Who is the host — a file on the host's disk (v0.34)
 
-**F3** (attach the real TUI) requires **host and loopback** — the client's own `--host` flag is a
-label, not a permission. The same host-plus-loopback gate covers `/end`, `claude-jam end`'s
-`POST /end`, the invite endpoint and the relay switch, all of which additionally require the hook
-secret out of the **0700** state dir. A secret never travels on an argv (an argv is in `ps`).
+**Host authority is proven by a local file, not inferred from a network address.**
+
+At start the daemon writes **`<state>/host.key`** — 32 random bytes, mode **`0600`**, inside the
+state dir that is already `0700`. Being the host requires **two independent conditions**, and
+either one failing means guest:
+
+1. **the key** — the client read `host.key` and presented it when it connected; and
+2. **the address** — the connection started on this machine: a loopback address *and* an upgrade
+   carrying none of the proxy headers a relay adds.
+
+That is what F3 (attach the real TUI), `/end`, `/kick`, `/invite`, `/remote`, `/announce`,
+`/grants` and the browser-view switch all check. The client's own `--host` flag is a **label, not
+a permission**: it is a claim, and the key is the proof. `claude-jam end`'s `POST /end`, the
+invite endpoint and the relay switch additionally require the hook secret out of the same `0700`
+dir. No secret ever travels on an argv (an argv is in `ps`) — the launcher hands its own client
+the key's **path** (`--host-key-file`), and the client reads the file.
+
+**Why a file and not the address.** Until v0.34 the address was the whole gate. Every relay
+claude-jam offers proxies to `http://localhost:<port>`, so a socket that crossed the public
+internet arrived from `127.0.0.1` — and in 0.21.0 and earlier anybody holding a `--tunnel` URL was
+the host. 0.21.1 closed that by reading the proxy headers a relay cannot suppress, which was
+measured against cloudflared and holds. But a header test is a **blocklist**: it enumerates what a
+relay looks like, and the next relay that proxies to loopback without a header on that list
+re-opens the hole silently. `--funnel` was exactly that unknown.
+
+A key cannot be enumerated around. A process on another machine cannot read `host.key`, whatever
+address its packets appear to come from and whatever headers they carry — so a funnel-relayed
+socket is not the host whether or not Tailscale sets a header we would have recognised, and the
+same is true of any relay added later. The header test is **kept**, as the second condition:
+belt and braces on the gate that owns somebody's machine.
+
+**This grants nothing filesystem access did not already grant.** Anyone who can read
+`<state>/host.key` can already read `token.json` beside it, and is already a local user running as
+you, with your own privileges — they could simply type into the pane. The key is not a defence
+against a local process and was never meant to be. What it stops is the **network** impersonating
+the filesystem.
+
+**The key is a credential.** It is never logged, never sent back in any frame, never told to
+claude, never in a `--help` example, and it is scrubbed out of `/export` alongside the join token.
+Only its path is ever printed. It lives and dies with the state dir, which goes when the jam ends.
+
+**There is no fallback, and that is deliberate.** A client launched with `--host` against a jam
+that has no key file — a daemon from before v0.34, or one started by hand — prints one line and
+**joins as a guest**. Falling back to the address would re-open the 0.21.1 hole for exactly the
+people who upgrade without restarting. End the jam and start it again to be its host. When a host
+claim is refused, the refusal names which of the two conditions failed, because "you are not the
+host on your own machine" is otherwise unanswerable.
 
 ### Session ownership
 
@@ -207,6 +250,12 @@ out on its own.
   `--token` lacks. Send links over a private channel.
 - **Once in, everybody is equally trusted.** An invite grants exactly the same abilities a knock
   does. There are no per-person capabilities.
+- **Being the host is a local file, not a name or an address.** `<state>/host.key` is `0600` in a
+  `0700` dir, and reading it is what proves the claim; the loopback test is kept as a second,
+  independent condition. It is a floor, not a ceiling: it says the *network* cannot become the
+  host, and nothing more. Any local process running as you can read it — but it can already read
+  `token.json`, so that is not a new boundary. It is not device binding either: the key protects
+  host authority, not the machine.
 - **Revoking or expiring a link disconnects nobody already in.** `/kick <name> revoke` is the
   pair that removes somebody *and* takes their link back.
 - **Bind is `0.0.0.0`.** Expose it over Tailscale, a LAN you trust, an SSH tunnel, or a relay
