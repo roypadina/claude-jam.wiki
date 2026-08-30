@@ -59,9 +59,10 @@ that the door is open:
   (behind `--tunnel` or `--funnel`) is never discoverable — it is reached by its URL;
 - this machine has no mDNS tool, in which case `claude-jam find` **refuses and says so** — it does
   not report an empty network, because "nobody is hosting" and "this machine cannot look" are
-  different answers. On **Linux** that is the normal state: `dns-sd` is Apple's CLI and discovery is
-  unsupported there until `avahi-utils` provides a compatible one. Joining by link, token or URL is
-  unaffected.
+  different answers. **Discovery is macOS-only**: it needs Apple's `dns-sd`, which is not packaged
+  for Linux or Windows (and `avahi-utils` does not provide one — measured). So off macOS this is the
+  normal state, not a fault. Joining by invite link, token or `ws://` URL is unaffected, and is the
+  way in.
 
 `claude-jam find --json` is the same facts with no layout, and `claude-jam discover` is the same
 command under the other name people reach for.

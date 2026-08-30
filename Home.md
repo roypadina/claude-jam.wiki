@@ -68,12 +68,15 @@ If a page here does not describe something, assume it is not there:
   half got one attempt and reached about a third of it, so nobody has pressed F3 or watched claude's
   screen mirror on Linux — and whether the join/knock **sounds** are audibly distinguishable, since
   the choice of player and file is tested but nobody has heard one.
-- **LAN discovery on Linux is not supported, and that is a decision rather than a gap.** `dns-sd` is
-  Apple's Bonjour CLI; the avahi-native path was deliberately not built, because avahi's output is a
-  different format and a parser written from a man page is a guess. Installing `avahi-utils`
-  provides a compatible `dns-sd` and everything works. Without one, hosting is unaffected — the jam
-  simply does not announce — and `claude-jam find` refuses with the reason instead of reporting an
-  empty network.
+- **LAN discovery is macOS-only, and that is a decision rather than a gap.** It needs Apple's
+  `dns-sd`, which ships in `/usr/bin` on macOS and is not packaged for Linux or Windows. Do not
+  install `avahi-utils` expecting it to help: measured 2026-08-30, it provides `avahi-browse` and
+  `avahi-publish-service` and **no `dns-sd`**. The avahi-native path was deliberately not built
+  (different output format, and no avahi anywhere on this project to verify a parser against), and
+  Bonjour-for-Windows was deliberately not wired up (cheap to add, but it would be a claim nobody
+  has ever seen work). Off macOS, hosting is unaffected — the jam simply does not announce — and
+  `claude-jam find` refuses with the reason instead of reporting an empty network. Ask the host for
+  an invite link, or join their `ws://` address directly.
 
 Five things that used to be on this list have since shipped, and each has a page: LAN discovery
 and named jams (`claude-jam find`, `--jam-name`), join/knock **sounds** (`--no-sound`, `/sound`),
