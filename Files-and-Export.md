@@ -44,8 +44,10 @@ claude-jam host --uploads off
 **None of the real protections move with the policy.** Under `auto` exactly as under `ask`: the
 basename is sanitized and a traversal name is refused, the 20 MB cap holds, one transfer at a
 time per person, writes go only into `<cwd>/jam-uploads/`, nothing is executed or opened, and an
-announced-vs-actual byte mismatch drops the upload. The policy decides only whether the host is
-*asked*.
+announced-vs-actual byte mismatch drops the upload. Since 0.22.1 the write is **exclusive**, so a
+symlink planted in that directory under the incoming name is refused rather than followed, and the
+session quota counts grants **in flight** as well as bytes that have landed, so several people
+sending at once cannot overshoot it. The policy decides only whether the host is *asked*.
 
 "Sanitized" can mean **renamed**, and it is worth knowing which renames happen: anything outside
 `[A-Za-z0-9._-]` becomes `_`, a leading dot goes (no dotfiles), a name over 80 characters is cut

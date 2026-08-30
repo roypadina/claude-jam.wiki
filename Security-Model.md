@@ -27,6 +27,28 @@ These are enforced in code, have tests, and a refusal carries its own reason.
   said out loud and falls through to a knock. A `cjam2_…` link from a future format is a clean
   "update claude-jam", not a parse error.
 
+**The link is a blob, and the daemon believes none of it.** Driven on 2026-08-30 against a real
+jam: rewriting the `name` inside the blob (and separately the `name` in the hello) admitted the
+holder under the **record's** name, never the claim; pushing `exp` ten years forward changed
+nothing, because expiry is the daemon's own copy and is re-checked on **every** use; the same for
+revocation — a link that worked a second ago is refused the moment `/invite revoke` runs;
+truncating or flipping one character of the secret makes it `unknown`; and two sockets racing one
+`--uses 1` link admitted exactly one, the other `used-up`. The secret is compared as a SHA-256
+digest through `timingSafeEqual`, so there is nothing to learn from how long a refusal takes.
+
+**What the blob's address list is, and is not.** It carries up to four `ws://`/`wss://` addresses
+and no path, query or credential — it is where to *try*, in order. A hand-made blob could of course
+point somewhere else, but that is no more than what pasting a `ws://` URL already does: a link you
+were sent is only as trustworthy as whoever sent it, and claude-jam cannot tell you otherwise. The
+addresses are not a second credential and nothing is authenticated *by* them.
+
+**One thing a stranger CAN learn in knock or token mode.** A hello naming somebody who is already
+in the jam is refused `the name "X" is already taken here` **before** any admission, so the roster
+can be probed name by name with no token — the refusal that helps a real joiner fix a clash is also
+an oracle. Invite-only mode does not leak it (its refusal comes first). Whether that trade is worth
+changing is open; nothing else is available pre-approval — a waiting knocker holds exactly one
+`{state: 'pending'}` frame, with no jam name, no host name, no cwd and no token.
+
 ### The approval ladder
 
 Every guest-initiated action — a claude command, a file, an export, a permission answer — is
@@ -51,8 +73,19 @@ A guest can answer a permission prompt, but never with raw keys:
 
 It refuses anything it cannot read cleanly (it wants the picker's own `❯` or a question line
 above the options; a 10-option prompt is more than one digit can pick), and a prompt that changed
-between the request and the approval is refused rather than answered. The free-text option
-(`Type something.`) is raw keyboard access and stays the host's **in every mode**.
+between the request and the approval is refused rather than answered. All of that was driven
+adversarially on 2026-08-30 and held: `0`, `10`, `01`, `-1`, `1.0`, `1;2`, `yes`, an arrow-key
+escape sequence, an Arabic-Indic digit, a vulgar fraction, a boolean, a number, an array and an
+object were each refused by name, a digit for an option that is not on screen was refused with the
+count, and an answer approved after the screen moved on typed nothing and said why. The only keys
+the pane received across all of it were the one legitimate digit and its Enter.
+
+The free-text option (`Type something.`) is raw keyboard access and stays the host's **in every
+mode** — and since 0.22.1 the text is reduced to one line with no control characters before it is
+typed. It had not been: it was the one participant text that skipped `stripControl`, so a carriage
+return in it submitted claude's field and typed the rest as a **second, unattributed prompt** — a
+line the agent reads as the host speaking. The host approves what the approval bar shows, and a
+control byte does not show, which is what made it worth fixing rather than documenting.
 
 **A question is not a permission.** claude's own `AskUserQuestion` picker is a product decision,
 so anyone may answer it outright. A tool asking to be allowed keeps the ladder above.
@@ -121,11 +154,22 @@ Scrubbing is by **known literal**, not by pattern. The daemon knows both real va
 searches for exactly those; a pattern loose enough to catch a bare 64-hex key would also blank out
 commit shas and checksums on somebody's screen.
 
-**One ceiling, stated plainly:** a secret **wrapped across two rows** of the captured pane matches
-in neither half, so a 64-hex key on an 80-column pane is half-exposed on the mirror path. The
-transcript path and `/export` see whole text and do catch it. Being the host still needs locality
-as well as the key, which is what keeps this a papercut rather than a hole — but if you have made
-claude print the key on screen, rotate the jam (`claude-jam end`, then `claude-jam host`).
+**The wrap is closed as of 0.22.1, and it was worse than "a ceiling".** 0.22.0 scrubbed one
+captured row at a time, so a secret **wrapped at the right margin** matched in neither half. That
+was recorded as an accepted ceiling until it was measured: the split probability for a value of
+length *L* on a *W*-column pane is *(L−1)/W*, so the 64-hex host key splits **79% of the time at 80
+columns**, 63% at 100, and **always** on a pane narrower than 64. A real jam, an 80-column pane and
+a real mirror guest handed over the whole key in two adjacent rows.
+
+`scrubRowJoins` now runs on the raw rows before the per-row pass, on both pane funnels (the live
+mirror and `screen-history`), and matches across the join: a row that ends with a prefix of a
+secret whose remainder begins the next row (or spans several, which is certain on a narrow pane) is
+masked. What remains is only a value with an escape sequence **inside** it, which is the deny-list
+masker's own documented ceiling.
+
+Being the host still needs locality as well as the key, which is what kept the original leak a
+papercut rather than a hole — but if you have made claude print the key on screen, rotate the jam
+(`claude-jam end`, then `claude-jam host`).
 
 No released version before 0.22.0 is affected by this: none of them has a host key at all.
 
@@ -183,8 +227,9 @@ characters) or gated (commands, keys, resize, transfers).
 - **Scrubbing is best effort, and only of claude-jam's OWN two secrets.** A transcript is
   everything claude saw — file contents, tool output, the whole context. claude-jam strips its own
   token block, the raw join token and the host key, on all three ways out (`/export`, the
-  transcript → frame path, the mirror rows). It strips **nothing else**, and a value wrapped across
-  two pane rows is missed on the mirror path. **Run `/token new` after an export.**
+  transcript → frame path, the mirror rows). It strips **nothing else**. A value wrapped across
+  pane rows used to be missed on the mirror path and is caught since 0.22.1; a value with an escape
+  sequence inside it still is not. **Run `/token new` after an export.**
 
 ---
 
@@ -306,7 +351,15 @@ out on its own.
   already admitted can write files into the host's project directory without being asked each
   time — so turn it on for a room you already trust, and remember the session quota (40 files /
   200 MB) is what stops it filling a disk. `--uploads off` refuses everybody, including the
-  host's own `/paste`. See [Files and Export](Files-and-Export#whether-the-host-is-asked-at-all---uploads).
+  host's own `/paste`.
+  Two of those guards were repaired in 0.22.1, both found by the 2026-08-30 review: the
+  confinement is a name filter, and a name filter cannot see a **filesystem** — a *dangling*
+  symlink planted at `jam-uploads/<name>` read as "that name is free" (`existsSync` follows links)
+  and the write went **through** it, landing a guest's bytes outside the directory with nobody
+  told. The write is now exclusive (`O_CREAT|O_EXCL`), which refuses a symlink whether or not its
+  target exists. And the quota was read from what had **landed** while "one at a time" is per
+  socket, so several clients firing in the same tick were all granted: measured, four clients
+  against a 2-file quota wrote four files with no approval. It now counts the grants in flight too. See [Files and Export](Files-and-Export#whether-the-host-is-asked-at-all---uploads).
 - **`--export` is separate and stays `ask` on purpose.** A transcript is the whole conversation —
   every file claude read, all its tool output, its entire context — so `--uploads auto` says
   nothing about it, and after any export you should run `/token new`.

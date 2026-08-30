@@ -133,6 +133,14 @@ into the transcript behind a `│ `, with the `[Name]: ` participant form neutra
 impersonate anybody, and it is handed to the host's agent behind a banner saying what it is. **It
 is never executed and never auto-applied to a file.**
 
+The copy the host's agent gets is **fenced** rather than prefixed, because a structured (JSON)
+answer has to stay readable — and until 0.22.1 a result could **close that fence**, putting its own
+text after `--- end peer output ---` where the banner no longer covered it. A result line that is a
+fence marker now has its leading hyphen bent, the same way a forged `[Name]:` has its bracket bent:
+it still reads, and it is no longer the delimiter. A result's text never reaches `/peers log` at
+all — the audit line records the prompt, the tools, the caps, the outcome and a character count,
+and nothing the peer wrote.
+
 ---
 
 ## What the room sees
