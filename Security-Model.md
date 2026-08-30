@@ -134,6 +134,21 @@ invite endpoint and the relay switch additionally require the hook secret out of
 dir. No secret ever travels on an argv (an argv is in `ps`) — the launcher hands its own client
 the key's **path** (`--host-key-file`), and the client reads the file.
 
+**On Windows there are no mode bits, and claude-jam does not pretend otherwise (v0.32 W1).**
+`0600` and `0700` are POSIX; on Windows the same files and directories get an **NTFS ACL with one
+entry**: `icacls <path> /inheritance:r /grant:r <DOMAIN\user>:F`, plus `(OI)(CI)` on a directory so
+what is created inside it inherits that single entry. `/inheritance:r` is the load-bearing half —
+it drops the entries the path inherited from its parent, which is what makes the grant list
+*exactly* the current user rather than the user plus SYSTEM plus Administrators. Read it back with
+`icacls <path>` if you want to see it.
+
+Two honest caveats. If the ACL cannot be applied (no `%USERNAME%`, `icacls` missing), claude-jam
+does **not** fail the write: the file keeps the ACL it inherited from `%APPDATA%` or `%TEMP%`,
+which is inside your own profile — a degradation, not an exposure. And this path is verified only
+by CI on a `windows-latest` runner, which writes a real file and reads the real ACL back; **no
+human has watched it work.** There is also no Windows host yet, so today the only file this
+applies to on Windows is a client's own input history.
+
 **Why a file and not the address.** Until v0.34 the address was the whole gate. Every relay
 claude-jam offers proxies to `http://localhost:<port>`, so a socket that crossed the public
 internet arrived from `127.0.0.1` — and in 0.21.0 and earlier anybody holding a `--tunnel` URL was
