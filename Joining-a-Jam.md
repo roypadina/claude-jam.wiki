@@ -57,7 +57,11 @@ that the door is open:
   deliberately silent — ask them for a link;
 - you are not on the same network. mDNS is link-local by design, so a jam across the internet
   (behind `--tunnel` or `--funnel`) is never discoverable — it is reached by its URL;
-- this machine has no mDNS tool, in which case `claude-jam find` says so and names the fix.
+- this machine has no mDNS tool, in which case `claude-jam find` **refuses and says so** — it does
+  not report an empty network, because "nobody is hosting" and "this machine cannot look" are
+  different answers. On **Linux** that is the normal state: `dns-sd` is Apple's CLI and discovery is
+  unsupported there until `avahi-utils` provides a compatible one. Joining by link, token or URL is
+  unaffected.
 
 `claude-jam find --json` is the same facts with no layout, and `claude-jam discover` is the same
 command under the other name people reach for.

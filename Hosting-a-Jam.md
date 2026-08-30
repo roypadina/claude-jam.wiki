@@ -208,7 +208,11 @@ are different on purpose, so you know **without looking** whether somebody is wa
 Three independent toggles in **`/menu → Notifications`**: **sound**, **desktop notification**,
 **terminal bell**. `--no-sound` starts silent and `/sound on|off` flips it from the keyboard —
 and it silences the **sound only**, so the line and the notification still arrive. On Linux the
-sounds go through `paplay` or `aplay` if either is installed and are silently skipped if not.
+sounds go through `paplay` (the freedesktop `.oga` theme most desktops ship) and fall back to
+`aplay` (ALSA, `.wav`); a machine with neither set of files installed is silently skipped, which is
+a correct answer and never an error. Note that nobody on this project has *heard* the Linux sounds —
+which player and which file each of the three resolves to is tested, that they are distinguishable
+by ear is not.
 
 ### Getting somebody's attention
 

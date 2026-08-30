@@ -211,6 +211,20 @@ whose `0700` was the only thing protecting it. Both gates are POSIX; on Windows 
 below remains the mechanism. The way out of a refusal is to remove that path, use another `--port`,
 or point `--state` somewhere only you can reach.
 
+**How much of this has been RUN, on the platform it is for.** Worth stating plainly, because the
+attack cannot happen on macOS and every review of it until now was a macOS review — which is exactly
+why it survived five of them. The fix itself is platform-independent (`lstat`, `st.uid`, `st.mode`)
+and is measured on macOS against real filesystem objects: a planted `0777` directory is refused with
+nothing written into it, a symlink where the state dir belongs is refused, a parent that cannot be
+searched is refused rather than assumed private, and — the check that matters most, because a gate
+which refused every Linux host would be worse than the bug — an ordinary jam under a genuinely
+world-writable (`1777`) parent is **not** refused. Since 0.23.3 all of those run on a Linux CI leg on
+every push as well, where `/tmp` really is `1777` and a second real user account is available to
+plant the directory. What has **not** happened is somebody running the original attack as two real
+logins on a real shared Linux box, and no WSL2 install has been tried with its state directory on a
+mounted Windows drive (`/mnt/c`), where the filesystem reports emulated metadata and one of two
+different refusals should fire.
+
 **The key is a credential.** It is never logged, never sent back in any frame the daemon builds,
 never in a `--help` example. Only its path is ever printed. It lives and dies with the state dir,
 which goes when the jam ends.

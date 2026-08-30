@@ -56,10 +56,21 @@ The command is **`claude-jam`**. `jam` is still installed as a deprecated alias 
 
 If a page here does not describe something, assume it is not there:
 
-- **Windows.** macOS and Linux only. The platform seam exists — `platform.mjs` is the one module
-  allowed to spawn a platform binary, and a test enforces that — but no Windows implementation
-  does. Linux is built but thinly proven: the sound path (`paplay`/`aplay`) has never been run,
-  and discovery needs Apple's `dns-sd`, with no avahi fallback yet.
+- **Windows.** Hosting is macOS and Linux only (through WSL2 on Windows). The platform seam
+  exists — `platform.mjs` is the one module allowed to spawn a platform binary, and a test enforces
+  that — and since v0.32 W1 the Windows **client** is implemented and CI-tested, though no human has
+  run it.
+- **Linux is built, and thinly proven — but less thinly than it was.** A `ubuntu-latest` CI leg runs
+  the unit suite and three real-entry-point checks on every push, including the state-directory
+  privacy gate that only Linux can actually attack. What is still unproven there: **hosting** (no
+  tmux/claude/pty path has ever run on Linux), and whether the join/knock **sounds** are audibly
+  distinguishable — the choice of player and file is tested, but nobody has heard one.
+- **LAN discovery on Linux is not supported, and that is a decision rather than a gap.** `dns-sd` is
+  Apple's Bonjour CLI; the avahi-native path was deliberately not built, because avahi's output is a
+  different format and a parser written from a man page is a guess. Installing `avahi-utils`
+  provides a compatible `dns-sd` and everything works. Without one, hosting is unaffected — the jam
+  simply does not announce — and `claude-jam find` refuses with the reason instead of reporting an
+  empty network.
 
 Five things that used to be on this list have since shipped, and each has a page: LAN discovery
 and named jams (`claude-jam find`, `--jam-name`), join/knock **sounds** (`--no-sound`, `/sound`),
