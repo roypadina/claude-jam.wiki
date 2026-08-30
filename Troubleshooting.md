@@ -199,6 +199,14 @@ older `@jam-owned` marker is still read.
 **A jam shows `! orphan`** — the tmux session is gone and only the state directory is left.
 `claude-jam clean` removes exactly those, after listing what will go.
 
+**A jam shows `! incomplete`** — the state directory is claude-jam's own `claude-jam-<port>` but
+holds no `session.json`, so there is no session name in it and nothing that could ever authorise
+an `end`. That is what a start looks like when it died between making the directory and claiming
+a session, and the directory can still be holding a `token.json`. `claude-jam clean` removes those
+too, once nothing is listening on the port. (While something IS listening the row reads
+`no-session` instead and clean leaves it alone — a daemon started with `--daemon` legitimately has
+no `session.json` of its own.)
+
 **A jam shows `! no-session`** — no tmux session, but something still holds that port. claude-jam
 leaves it alone, because whatever holds the port is not its to remove.
 

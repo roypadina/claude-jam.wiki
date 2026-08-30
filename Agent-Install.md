@@ -107,8 +107,9 @@ no jams — `claude-jam host` starts one, and this list only ever shows claude-j
 ```
 
 **If it lists rows, read them and change nothing.** A `live` row is somebody's running session.
-A row marked `! orphan` is a dead session's leftover directory — it is still not yours to clean
-unless you were asked to. `claude-jam sessions --json` is the same facts for a script.
+A row marked `! orphan` (a dead session's leftover directory) or `! incomplete` (a directory from
+a start that never claimed a session) is still not yours to clean unless you were asked to.
+`claude-jam sessions --json` is the same facts for a script.
 
 ---
 
