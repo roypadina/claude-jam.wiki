@@ -96,9 +96,38 @@ you, with your own privileges — they could simply type into the pane. The key 
 against a local process and was never meant to be. What it stops is the **network** impersonating
 the filesystem.
 
-**The key is a credential.** It is never logged, never sent back in any frame, never told to
-claude, never in a `--help` example, and it is scrubbed out of `/export` alongside the join token.
-Only its path is ever printed. It lives and dies with the state dir, which goes when the jam ends.
+**The key is a credential.** It is never logged, never sent back in any frame the daemon builds,
+never in a `--help` example. Only its path is ever printed. It lives and dies with the state dir,
+which goes when the jam ends.
+
+**Every way out is scrubbed, not just `/export` (0.22.0).** v0.34 scrubbed the key on the export
+path only, reasoning that it is never told to claude and so cannot reach a transcript. That
+reasoning had a hole, and the 0.22.0 release gate found it: **claude runs as the host user with
+file tools, so any participant can ask it to read `<state>/host.key`** — and the answer lands on
+the pane and in the transcript, both of which the daemon broadcasts. All three now scrub, sharing
+one helper:
+
+| way out | scrubbed |
+| --- | --- |
+| `/export` | yes, since v0.34 |
+| the transcript → frame path (what everyone's client shows) | yes, since 0.22.0 |
+| the mirror rows (the live pane, F2) | yes, since 0.22.0 |
+
+The **join token** is scrubbed on the same three paths, and in knock mode that is the bigger of
+the two: a knock-admitted guest has no token at all, so learning it gains them something they were
+never given — persistence across a `/token` rotation, and the ability to hand out access.
+
+Scrubbing is by **known literal**, not by pattern. The daemon knows both real values, so it
+searches for exactly those; a pattern loose enough to catch a bare 64-hex key would also blank out
+commit shas and checksums on somebody's screen.
+
+**One ceiling, stated plainly:** a secret **wrapped across two rows** of the captured pane matches
+in neither half, so a 64-hex key on an 80-column pane is half-exposed on the mirror path. The
+transcript path and `/export` see whole text and do catch it. Being the host still needs locality
+as well as the key, which is what keeps this a papercut rather than a hole — but if you have made
+claude print the key on screen, rotate the jam (`claude-jam end`, then `claude-jam host`).
+
+No released version before 0.22.0 is affected by this: none of them has a host key at all.
 
 **There is no fallback, and that is deliberate.** A client launched with `--host` against a jam
 that has no key file — a daemon from before v0.34, or one started by hand — prints one line and
@@ -151,9 +180,11 @@ characters) or gated (commands, keys, resize, transfers).
   sequences will not match. It is a seatbelt on the way out, not a boundary. `[masked]` on
   somebody's screen means a shape was recognised; the value is unchanged on disk and in claude's
   context.
-- **Export scrubbing is best effort.** A transcript is everything claude saw — file contents,
-  tool output, the whole context. claude-jam strips its own token block and the raw token, and
-  nothing else. **Run `/token new` after an export.**
+- **Scrubbing is best effort, and only of claude-jam's OWN two secrets.** A transcript is
+  everything claude saw — file contents, tool output, the whole context. claude-jam strips its own
+  token block, the raw join token and the host key, on all three ways out (`/export`, the
+  transcript → frame path, the mirror rows). It strips **nothing else**, and a value wrapped across
+  two pane rows is missed on the mirror path. **Run `/token new` after an export.**
 
 ---
 
