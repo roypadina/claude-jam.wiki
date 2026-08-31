@@ -42,7 +42,8 @@ Inside the distribution:
 sudo apt update && sudo apt install -y tmux curl procps
 node --version                    # >= 22. Install node INSIDE WSL, not the Windows one
 claude --version                  # the Claude Code CLI, installed inside WSL
-npm i -g claude-jam               # or clone the repo
+npm i -g @roypadina/claude-jam    # the package is scoped; the command is not
+claude-jam --version
 claude-jam --help
 ```
 

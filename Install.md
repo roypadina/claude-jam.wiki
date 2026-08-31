@@ -132,8 +132,12 @@ checkout, or `npm link` to put both commands on your PATH.
 ## Verify
 
 ```sh
+claude-jam --version      # e.g. claude-jam 0.24.1 — which build is on PATH
 claude-jam --help
 ```
+
+`--version` is worth knowing about before you need it: a machine can easily carry a global npm
+install *and* a clone, and every bug report starts with which one answered.
 
 Expected: a usage block whose first line is
 
