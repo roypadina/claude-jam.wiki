@@ -8,10 +8,18 @@ of moving the bytes; none of it adds a second factor.
 
 | route | how | what it costs |
 | --- | --- | --- |
-| **LAN** | the printed `ws://<host-ip>:7777` line. Works with no extra software | everyone has to be on the same network |
+| **LAN** | the `or on LAN:` line in the join block. Works with no extra software | everyone has to be on the same network |
 | **SSH tunnel** | `ssh -L 7777:127.0.0.1:7777 host`, then `claude-jam join ws://127.0.0.1:7777 …` | the guest needs an SSH account on the host |
-| **Tailscale** | install Tailscale on both machines. If it is installed, the printed join line **already uses the tailnet IP** | both sides join the tailnet |
+| **Tailscale** | install Tailscale on both machines. The join block prints the **tailnet address first** and the LAN one under it as `or on LAN:`, so you can hand over whichever your guest can reach | the tailnet line needs both sides on the tailnet |
 | **a public relay** | `--tunnel` or `--funnel`, below | the URL is the only thing between the internet and your session — keep it private |
+
+**Every address the machine has is printed, and that is 0.24.2 fixing a real defect.** Before it,
+one address was chosen — and chosen badly: `tailscale` was spawned bare, which macOS does not put
+on PATH, so the fallback took whichever non-internal IPv4 the OS listed first. On a Mac with
+Tailscale running that is the tailnet address, and a guest on the same LAN was handed the one
+address they could not use. Measured from a second machine on 2026-09-02: both addresses answer.
+An **invite link now carries all of them** too, and the client tries a link's addresses in order
+with a 3-second timeout each — so one link works whether the guest is on your LAN or your tailnet.
 
 ## `--tunnel` — Cloudflare quick tunnel
 
