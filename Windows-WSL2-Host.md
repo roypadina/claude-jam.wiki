@@ -111,6 +111,16 @@ Going the other way, to open something from Windows: a file at `/home/you/proj/j
 is `\\wsl$\Ubuntu\home\you\proj\jam-uploads\a.png` in Explorer, and `explorer.exe .` from inside
 the distribution opens the current directory in Windows.
 
+**Notifications and sounds go the same way, and 0.24.2 is when they started to.** A client inside
+WSL is `process.platform === 'linux'`, so it used to take the Linux branches: Linux has no
+notification path at all, and a fresh distribution has no `paplay`, no `aplay` and no freedesktop
+sound theme — so a nudge produced a terminal bell and nothing else, on the one platform where the
+person is provably sitting at a Windows desktop. Both now fall through to the Windows seam through
+interop, exactly as the clipboard does: a toast from `powershell.exe`, and a `.wav` from
+`%WINDIR%\Media` (probed as `/mnt/c/Windows/Media/…`, which is what that path is called here), with
+the per-kind beep pattern if even that is missing. A Linux desktop that HAS a player and a theme
+still wins — somebody who installed those meant it.
+
 **`/paste`** reads the Windows clipboard through interop, so Win+Shift+S then `/paste` in your
 client works the way it does on a Mac. If interop is off you get a line saying so, and `/send`
 still works. *(Unverified: see the warning at the top.)*
