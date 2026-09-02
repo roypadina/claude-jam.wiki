@@ -143,6 +143,12 @@ The client tells you which one you hit, once, the first time you scroll to the v
 A plain line goes to the agent as `[Dana]: …`. Attribution is symmetric — the host is a `[Name]`
 too. Typing `/` raises a dim list of claude-jam's own commands.
 
+**Editing the line:** `Ctrl-U` wipes it, `Ctrl-W` deletes the last word. Every other control
+chord is ignored rather than typed — before 0.24.2 `ink-text-input` inserted the letter, so a
+reflexive `Ctrl-U` put a stray `u` in your message instead of clearing it. `Ctrl-A`/`Ctrl-E` are
+among the ignored ones: moving that cursor is not something claude-jam can do from outside the
+text field, and a key that does nothing beats a key that types.
+
 **Multi-line input:** `Shift+Enter` (kitty/CSI-u terminals), `Option/Alt+Enter`, or a trailing
 `\` — the last one works everywhere.
 
