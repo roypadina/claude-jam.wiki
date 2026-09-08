@@ -9,11 +9,18 @@ From claude-jam's point of view that is a Linux host. Everything on
 [Hosting a Jam](Hosting-a-Jam) applies unchanged. This page is only the four places where Windows
 is still visible.
 
-> **Read this first.** Nobody working on claude-jam has a Windows machine. Every decision on this
-> page is unit-tested on macOS, Linux and Windows CI, and the WSL-specific behaviour — `wslpath`,
-> DrvFs, interop, localhost forwarding — has **never been run on a real install**.
-> `docs/COMPATIBILITY.md` in the repo says which is which, row by row, and there is a command that
-> answers most of it on your machine:
+> **Read this first, updated 2026-09-02.** Nobody working on claude-jam has a Windows machine, and
+> for a long time none of this page had been run on one. Some of it now has: a **WSL2 client** was
+> driven end to end on Windows 11 (WSL 2.6.3) and `check-wsl.mjs` came back **all-pass** on that
+> install — `wslpath` in both directions, the automount root, the DrvFs `0777` state-dir refusal on
+> a real Windows drive, interop, and the join block's own addresses. Three real bugs came out of
+> that hour and are fixed: the share prefix (`wslpath` answers `\\wsl.localhost`, not `\\wsl$`),
+> notifications and sounds taking the Linux branch inside WSL, and the join block printing one
+> address chosen by interface order.
+>
+> **Hosting from WSL2 — the subject of this page — has still never been run.** Nor has `--tunnel`
+> from inside a distribution, nor `/paste` with a real image. `docs/COMPATIBILITY.md` says which is
+> which, row by row, and this command answers most of it on your machine:
 >
 > ```sh
 > git clone --depth 1 https://github.com/roypadina/claude-jam ~/claude-jam-src
@@ -202,5 +209,10 @@ profile and not PowerShell.
 - **The state directory cannot be on a Windows drive.** §2.
 - **A LAN guest needs mirrored networking or a portproxy.** `--tunnel` needs neither.
 - **`/mnt/c` is slow** and its file-watching is unreliable. That is WSL.
-- **None of this has been run on a real Windows machine.** The repo's
-  `docs/COMPATIBILITY.md` says so row by row, and `scripts/check-wsl.mjs` is how that changes.
+- **A WSL2 CLIENT has been run on a real Windows machine (2026-09-02) and `check-wsl.mjs` is
+  all-pass there. HOSTING from WSL2 has not.** So §4's addresses, `--tunnel` from inside the
+  distribution, and `/paste` with a real image are still claims. The repo's
+  `docs/COMPATIBILITY.md` says which is which row by row, `docs/WINDOWS-TEST-PLAN.md` is the plan
+  that gets the rest measured, and `scripts/check-wsl.mjs` is the command that changes a row.
+- **Notifications and sounds go through Windows interop, since 0.24.2.** Before that a WSL client
+  took the Linux branches and a nudge was a terminal bell and nothing else. §3.
