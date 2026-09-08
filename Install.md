@@ -12,8 +12,9 @@ machine**, so read the honesty note at the top of it first.
 
 **Joining** is macOS, Linux, and — since v0.32 W1 — **Windows, natively**: node ≥ 22 and Windows
 Terminal, no WSL and no tmux. Read
-[The Windows client, honestly](#the-windows-client-honestly) before you rely on it: it is
-implemented and unit-tested on real Windows in CI, and **no human has run it yet.**
+[The Windows client, honestly](#the-windows-client-honestly) before you rely on it: a **WSL2**
+client has now been run end to end on real Windows (2026-09-02), and the **native** Windows client
+still has not.
 
 ## Prerequisites
 
@@ -31,7 +32,7 @@ implemented and unit-tested on real Windows in CI, and **no human has run it yet
 | --- | --- | --- |
 | `ttyd` | `--view`, the read-only browser view | the flag refuses at startup, with the reason |
 | `cloudflared` | `--tunnel` | the flag refuses at startup, with the reason |
-| `tailscale` | `--funnel` (and the printed join line uses your tailnet IP) | the flag refuses; LAN addresses are printed instead |
+| `tailscale` | `--funnel` (and the join block leads with your tailnet address, LAN underneath) | the flag refuses; only LAN addresses are printed |
 | `git` | `/diff` | `/diff` says the cwd is not a git repository; `/files` still works |
 | `pngpaste` | `/paste` is faster | macOS falls back to `osascript`, which is built in |
 
@@ -64,19 +65,24 @@ is only how npm names the package.
 
 ## The Windows client, honestly
 
-**Implemented, unit-tested on real Windows in CI, and never run by a human.** Nobody working on
-claude-jam has a Windows machine. Every decision the Windows code makes is a pure function
-asserted on a `windows-latest` runner on every push — the PowerShell argv for a clipboard read,
-the `%APPDATA%` path, the ACL that replaces `0600`, the sound table, the key sequences, the
-terminal check — and the client's entry point is spawned and checked there for real. What no
-runner can do is look or listen: **no toast has been seen, no sound heard, no key pressed in
-Windows Terminal, no jam joined from Windows.**
+**A jam has been joined from Windows — through WSL2, on 2026-09-02. The NATIVE Windows client
+still has not been run by anyone.** Keep the two apart; they are different code paths.
+
+What the WSL2 run proved on a real machine: knock and token admission, the live mirror, F2, the
+scrollback keys, `[Name]:` attribution arriving at the host's real pane, `/c` staying out of that
+pane entirely, reconnect-and-re-knock after a daemon restart, `check-wsl.mjs` all-pass including
+the DrvFs `0777` state-dir refusal on a real Windows drive, and the toast and sound processes
+actually spawning. Four bugs came out of it and are fixed in 0.24.2.
+
+What is still unproven: the native client (Git Bash has never opened one, so whether node even
+gets a tty in mintty is unmeasured), `--tunnel` from Windows, invite links from a real remote
+guest, and whether a toast is **seen** or a sound **heard** — those last two need a human in the
+room, and "PowerShell spawned and exited 0" is a smaller claim. Every Windows decision is still a
+pure function asserted on a `windows-latest` runner on every push.
 
 ```powershell
-# NOT on npm yet — build the tarball, then install it globally.
-git clone https://github.com/roypadina/claude-jam; cd claude-jam
-npm install; npm pack
-npm i -g .\roypadina-claude-jam-0.24.2.tgz
+npm i -g @roypadina/claude-jam
+claude-jam --version
 claude-jam join <invite-link>
 ```
 
