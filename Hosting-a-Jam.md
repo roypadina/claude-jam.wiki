@@ -238,7 +238,8 @@ claude-jam sessions --json   # the same, for a script
 claude-jam end [name]        # end one. No name and one jam → that one; several → a numbered picker
 claude-jam end --all         # after an explicit confirmation, re-verifying every one
 claude-jam clean             # remove state dirs whose session is gone, and only those
-claude-jam host --attach     # reopen your client on a jam that is still running
+claude-jam host --attach                  # reopen your client on a jam that is still running
+claude-jam host --attach --tmux <name>    # …a specific one, on whatever port it is on (0.24.2)
 ```
 
 `/end` inside the client does the same, after `really end this jam for everyone? [y/N]`.

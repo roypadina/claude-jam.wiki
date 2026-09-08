@@ -40,7 +40,7 @@ either — a guest only runs the client. On Windows a guest also needs **Windows
 
 ## npm (any platform, and the only Windows path)
 
-Published as of **0.24.1**:
+Published as of **0.24.2**:
 
 ```sh
 npm i -g @roypadina/claude-jam
@@ -51,8 +51,8 @@ shim — useful if you want a checkout rather than a release:
 
 ```sh
 git clone https://github.com/roypadina/claude-jam && cd claude-jam
-npm install && npm pack        # → roypadina-claude-jam-0.24.1.tgz
-npm i -g ./roypadina-claude-jam-0.24.1.tgz
+npm install && npm pack        # → roypadina-claude-jam-0.24.2.tgz
+npm i -g ./roypadina-claude-jam-0.24.2.tgz
 ```
 
 The same package Homebrew ships, and it installs the same two commands. It needs node ≥ 22 and
@@ -76,7 +76,7 @@ Windows Terminal, no jam joined from Windows.**
 # NOT on npm yet — build the tarball, then install it globally.
 git clone https://github.com/roypadina/claude-jam; cd claude-jam
 npm install; npm pack
-npm i -g .\roypadina-claude-jam-0.24.1.tgz
+npm i -g .\roypadina-claude-jam-0.24.2.tgz
 claude-jam join <invite-link>
 ```
 
@@ -132,7 +132,7 @@ checkout, or `npm link` to put both commands on your PATH.
 ## Verify
 
 ```sh
-claude-jam --version      # e.g. claude-jam 0.24.1 — which build is on PATH
+claude-jam --version      # e.g. claude-jam 0.24.2 — which build is on PATH
 claude-jam --help
 ```
 

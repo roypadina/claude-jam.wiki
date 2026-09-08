@@ -213,7 +213,9 @@ leaves it alone, because whatever holds the port is not its to remove.
 **A jam shows `foreign`** — that name is somebody else's tmux session. It is shown and never
 touched.
 
-**Host wants their client back after closing it** — `claude-jam host --attach`, or the
+**Host wants their client back after closing it** — `claude-jam host --attach [--tmux <name>]`.
+The name is enough: since 0.24.2 it looks the jam up whatever port it is on, and before that it
+assumed the default port and reported a live jam as missing. Or the
 `claude-jam join ws://127.0.0.1:<port> … --host` line the launcher printed.
 
 **Host wants a clean restart** — `claude-jam end`, then `claude-jam host …` again;
