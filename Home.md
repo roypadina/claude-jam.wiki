@@ -84,6 +84,12 @@ and named jams (`claude-jam find`, `--jam-name`), join/knock **sounds** (`--no-s
 `/nudge`, auto-allowing uploads from an already-admitted guest (`--uploads auto`), and guest-side
 scrollback past the replayed history (PgUp, against the host's real pane).
 
+## Support
+
+If claude-jam lets you share a Claude Code session with the people you work with, you can support its development — it's optional and always appreciated.
+
+[![Support me on Ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/roypadina)
+
 ## Repo
 
 <https://github.com/roypadina/claude-jam> — `README.md` is the tour, `MANUAL.md` is what claude
