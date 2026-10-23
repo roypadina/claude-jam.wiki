@@ -1,4 +1,5 @@
 - [[Home|Home]]
+- [[Full Guide|Full-Guide]]
 - [[Install|Install]]
 - [[Agent Install|Agent-Install]]
 - [[Hosting a Jam|Hosting-a-Jam]]

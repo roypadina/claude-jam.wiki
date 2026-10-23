@@ -8,7 +8,7 @@ that TUI, streamed live. The agent is told the session is shared and sees **who 
 message**. Humans also get a side channel the agent never sees.
 
 ```
-        Roy (host)            Dana                 Eli
+        Alice (host)          Dana                 Eli
         client  ─────┐        client ────┐         client ────┐
                      └──────── WS ───────┴─────────────┘
                                   │
@@ -22,7 +22,7 @@ message**. Humans also get a side channel the agent never sees.
 brew install roypadina/tap/claude-jam
 
 # host: start a jam in this directory
-claude-jam host --name Roy --cwd .
+claude-jam host --name Alice --cwd .
 
 # host: mint a link for one person, and send it to them privately
 claude-jam invite Dana
@@ -41,6 +41,7 @@ The command is **`claude-jam`**. `jam` is still installed as a deprecated alias 
 
 | page | what it answers |
 | --- | --- |
+| **[Full Guide](Full-Guide)** | the complete reference: quickstarts, access modes, peer tasks, commands, internals |
 | **[Install](Install)** | brew and from-source, what has to be on PATH, and how to check the install worked |
 | **[Agent-Install](Agent-Install)** | **point an agent here.** Numbered, non-interactive commands, what to verify after each, what needs a human, what must never be done, and a self-test |
 | **[Hosting a Jam](Hosting-a-Jam)** | starting one, every flag, letting people in, ending it |
@@ -59,7 +60,7 @@ If a page here does not describe something, assume it is not there:
 
 - **Windows.** Hosting is macOS and Linux only (through WSL2 on Windows). The platform seam
   exists — `platform.mjs` is the one module allowed to spawn a platform binary, and a test enforces
-  that — and since v0.32 W1 the Windows **client** is implemented and CI-tested, though no human has
+  that — and the Windows **client** is implemented and CI-tested, though no human has
   run it.
 - **Linux is built, and thinly proven — but less thinly than it was.** A `ubuntu-latest` CI leg runs
   the unit suite and three real-entry-point checks on every push, including the state-directory

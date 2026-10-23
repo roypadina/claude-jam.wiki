@@ -10,7 +10,7 @@ the setup, the one hard rule about where the jam's state directory may live, `C:
 paths, and who can actually reach a jam inside a NAT'd VM. **Nobody on this project has a Windows
 machine**, so read the honesty note at the top of it first.
 
-**Joining** is macOS, Linux, and — since v0.32 W1 — **Windows, natively**: node ≥ 22 and Windows
+**Joining** is macOS, Linux, and **Windows, natively**: node ≥ 22 and Windows
 Terminal, no WSL and no tmux. Read
 [The Windows client, honestly](#the-windows-client-honestly) before you rely on it: a **WSL2**
 client has now been run end to end on real Windows (2026-09-02), and the **native** Windows client

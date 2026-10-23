@@ -134,7 +134,7 @@ invite endpoint and the relay switch additionally require the hook secret out of
 dir. No secret ever travels on an argv (an argv is in `ps`) — the launcher hands its own client
 the key's **path** (`--host-key-file`), and the client reads the file.
 
-**On Windows there are no mode bits, and claude-jam does not pretend otherwise (v0.32 W1).**
+**On Windows there are no mode bits, and claude-jam does not pretend otherwise.**
 `0600` and `0700` are POSIX; on Windows the same files and directories get an **NTFS ACL**:
 `icacls <path> /inheritance:r /grant:r <DOMAIN\user>:F`, plus `(OI)(CI)` on a directory so what is
 created inside it inherits the grant. `/inheritance:r` is the load-bearing half — it drops the
