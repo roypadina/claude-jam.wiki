@@ -1,3 +1,5 @@
+**⚠️ ALPHA — not fully tested, and not everything works yet. Expect bugs and breaking changes. [Help build it →](https://github.com/roypadina/claude-jam/blob/main/CONTRIBUTING.md)**
+
 - [[Home|Home]]
 - [[Full Guide|Full-Guide]]
 - [[Install|Install]]

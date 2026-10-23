@@ -1,4 +1,8 @@
+<img src="https://raw.githubusercontent.com/roypadina/claude-jam/main/docs/brand/icon-alpha.png" alt="claude-jam icon with an ALPHA ribbon" width="96">
+
 # claude-jam
+
+**⚠️ ALPHA — not fully tested, and not everything works yet. Expect bugs and breaking changes. [Help build it →](https://github.com/roypadina/claude-jam/blob/main/CONTRIBUTING.md)**
 
 > **Alpha.** claude-jam is alpha software and welcomes contributors. Hosting is verified on macOS; the
 > Linux and WSL2 hosts, Windows client details and `--funnel` still need real-machine testing, and flags,
