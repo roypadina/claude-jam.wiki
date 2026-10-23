@@ -64,6 +64,7 @@ The command is **`claude-jam`**. `jam` is still installed as a deprecated alias 
 | **[Peer Tasks](Peer-Tasks)** | the host's agent dispatching work to a guest's own Claude Code: the two switches, what a guest is agreeing to, how to say no, and the open compliance question |
 | **[Architecture](Architecture)** | tmux + WebSocket + JSONL tail, the frame pipeline, the approval ladders, the hooks |
 | **[Troubleshooting](Troubleshooting)** | the failures people actually hit |
+| **[Feature requests and contributing](Feature-requests-and-contributing)** | how to ask, supporters first, PR rules |
 
 ## Not built yet
 

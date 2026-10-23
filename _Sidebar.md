@@ -13,6 +13,7 @@
 - [[Architecture|Architecture]]
 - [[Troubleshooting|Troubleshooting]]
 - [[Windows WSL2 Host|Windows-WSL2-Host]]
+- [[Feature requests and contributing|Feature-requests-and-contributing]]
 
 ---
 [More Mac apps by Roy](https://apps.roypadina.synology.me/)
