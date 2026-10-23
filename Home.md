@@ -1,5 +1,12 @@
 # claude-jam
 
+> **Alpha.** claude-jam is alpha software and welcomes contributors. Hosting is verified on macOS; the
+> Linux and WSL2 hosts, Windows client details and `--funnel` still need real-machine testing, and flags,
+> invite links and the protocol may change before 1.0. Want to help? See
+> [CONTRIBUTING](https://github.com/roypadina/claude-jam/blob/main/CONTRIBUTING.md), the
+> [roadmap](https://github.com/roypadina/claude-jam/blob/main/docs/ROADMAP.md) and the
+> [good first issues](https://github.com/roypadina/claude-jam/labels/good%20first%20issue).
+
 Share **one real, interactive Claude Code session** with other humans on other machines.
 
 The host keeps the native `claude` TUI — their own plugins, skills, MCP servers, `CLAUDE.md`,
